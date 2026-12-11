@@ -1,6 +1,8 @@
-import "./Home.css";
+import { useState } from "react";
+import "../css folder/Home.css";
 import { Link } from "react-router-dom";
 import logo from "../assets/images/FoodieGo_logo.png";
+import { UserRound, Menu, X } from "lucide-react";
 
 const images = import.meta.glob(
   "../assets/Category_img/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
@@ -38,6 +40,8 @@ const benefits = [
 ];
 
 export default function Home() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <main className="home-page">
       <header className="home-header">
@@ -45,13 +49,48 @@ export default function Home() {
           <img src={logo} alt="FoodieGo" />
         </Link>
 
-        <nav className="home-nav" aria-label="Main navigation">
-          <Link to="/menu">Menu</Link>
-          <Link to="/my-orders">My orders</Link>
-          <Link to="/login" className="home-nav-cta">
-            Sign in
+        <nav
+          className={`home-nav${menuOpen ? " home-nav-open" : ""}`}
+          aria-label="Main navigation"
+        >
+          <Link to="/" onClick={() => setMenuOpen(false)}>
+            Home
+          </Link>
+          <Link to="/about" onClick={() => setMenuOpen(false)}>
+            About
+          </Link>
+          <Link to="/menu" onClick={() => setMenuOpen(false)}>
+            Menu
+          </Link>
+          <Link to="/pages" onClick={() => setMenuOpen(false)}>
+            Category
+          </Link>
+          <Link to="/blog" onClick={() => setMenuOpen(false)}>
+            Blog
+          </Link>
+          <Link
+            to="/login"
+            className="home-nav-cta"
+            onClick={() => setMenuOpen(false)}
+          >
+            <UserRound size={16} strokeWidth={2} />
+            <span className="home-nav-cta-text">Sign in</span>
           </Link>
         </nav>
+
+        <button
+          type="button"
+          className="home-mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? (
+            <X size={24} strokeWidth={2} />
+          ) : (
+            <Menu size={24} strokeWidth={2} />
+          )}
+        </button>
       </header>
       <section className="home-hero">
         <div className="home-hero-content">
