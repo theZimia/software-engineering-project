@@ -63,7 +63,7 @@ export default function Home() {
             Menu
           </Link>
           <Link to="/pages" onClick={() => setMenuOpen(false)}>
-            Category
+            Categories
           </Link>
           <Link to="/blog" onClick={() => setMenuOpen(false)}>
             Blog
