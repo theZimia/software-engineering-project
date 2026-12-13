@@ -1,8 +1,7 @@
 
-import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import "../css folder/Categories.css";
+import "../css-folder/Categories.css";
 
 const images = import.meta.glob(
   "../assets/Category_img/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
@@ -82,7 +81,7 @@ export default function Categories() {
 
           {categories.map((category) => (
             <Link
-              to={`/menu?category=${category.slug}`}
+              to={`/${category.slug}`}
               className="category-item"
               key={category.id}
             >
@@ -124,6 +123,7 @@ export default function Categories() {
 
       <section className="categories-bottom">
         <h2>Good food starts with a good choice.</h2>
+
         <p>
           Discover, choose and enjoy your favorite meals with FoodieGo.
         </p>

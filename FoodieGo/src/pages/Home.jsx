@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../css folder/Home.css";
+import "../css-folder/Home.css";
 import { Link } from "react-router-dom";
 import logo from "../assets/images/FoodieGo_logo.png";
 import { UserRound, Menu, X } from "lucide-react";
@@ -63,10 +63,11 @@ export default function Home() {
             Menu
           </Link>
           <Link to="/pages" onClick={() => setMenuOpen(false)}>
-            Categories
+            Category
           </Link>
           <Link to="/blog" onClick={() => setMenuOpen(false)}>
             Blog
+            
           </Link>
           <Link
             to="/login"
