@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Link } from "react-router-dom";
-import "../../css folder/Breakfast.css";
+import "../../css-folder/Breakfast.css";
 
 const categories = [
   { name: "Breakfast", path: "/breakfast" },
