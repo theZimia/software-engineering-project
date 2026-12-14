@@ -1,0 +1,4 @@
+# Dependencies and local settings
+node_modules/
+.env
+.DS_Store
