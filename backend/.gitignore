@@ -1,0 +1,7 @@
+node_modules
+# Real settings and secrets - never commit
+.env
+# Pictures uploaded by the admin while testing (keep the folder itself)
+uploads/*
+!uploads/.gitkeep
+*.log
