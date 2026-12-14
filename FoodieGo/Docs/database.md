@@ -1,135 +1,80 @@
-# Foodiego – Food Delivery System
+# Database design (MySQL / MariaDB)
 
-Foodiego is a food delivery web application. This README documents the initial MySQL database setup and the four core tables used by the application.
+Database name: `foodiego_db`. SQL files live in the top-level `database/` folder:
 
-## 1. Database Setup
-
-Create the database and select it:
-
-```sql
-CREATE DATABASE foodiego_db;
-USE foodiego_db;
-```
-
-## 2. Database Tables
-
-### 2.1 `users`
-
-Stores customer, restaurant owner, and administrator account information.
-
-```sql
-CREATE TABLE users (
-    user_id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    phone VARCHAR(20),
-    password VARCHAR(255) NOT NULL,
-    role ENUM(
-        'customer',
-        'restaurant_owner',
-        'administrator'
-    ) DEFAULT 'customer',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-**User roles**
-
-| Role | Responsibility |
+| File | When to use it |
 |---|---|
-| `customer` | Browse food and place orders |
-| `restaurant_owner` | Manage food menu, prices, and restaurant orders |
-| `administrator` | Manage the Foodiego application |
+| `database/schema.sql` | Clean install: creates the database and all tables. Safe to run again (nothing is dropped) |
+| `database/seed.sql` | Demo categories and 18 demo foods. Safe to run again (existing rows are skipped) |
+| `database/upgrade_old_dump.sql` | You already imported the old `FoodieGo/src/Database/foodiego_db.sql`: upgrades it in place, keeps all rows |
 
-### 2.2 `foods`
+Admin accounts are **not** created in SQL. Use `npm run seed:admin` in the `backend` folder so no password ever lives in Git.
 
-Stores food details for the available branches.
+## Tables and relationships
 
-```sql
-CREATE TABLE foods (
-    food_id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    description TEXT,
-    price DECIMAL(10,2) NOT NULL,
-    image VARCHAR(255),
-    category VARCHAR(50),
-    branch ENUM('Branch A', 'Branch B'),
-    is_available BOOLEAN DEFAULT TRUE
-);
+```text
+categories 1 ───< food_items 1 ───< order_items >─── 1 orders >─── 1 users
 ```
 
-### 2.3 `orders`
+### users
+| Column | Notes |
+|---|---|
+| `user_id` | primary key |
+| `full_name`, `phone` | phone is optional and not used by the current screens |
+| `email` | UNIQUE. Generated as `<student_id>@easternuni.edu.bd` for students |
+| `student_id` | UNIQUE. The **login identifier**. Duplicate IDs are rejected by this key |
+| `password_hash` | bcrypt hash (renamed from `password` in the old dump) |
+| `role` | `customer` (student) or `admin`. Registration always writes `customer` |
+| `created_at` | |
 
-Stores customer order and delivery or pickup information.
+### categories
+`category_id`, `category_name` (UNIQUE), `description`, `image` (file name inside `FoodieGo/public/category-images/`).
 
-```sql
-CREATE TABLE orders (
-    order_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    order_type ENUM('delivery', 'pickup') NOT NULL,
-    address TEXT,
-    phone VARCHAR(20),
-    total_amount DECIMAL(10,2) NOT NULL,
-    status VARCHAR(50) DEFAULT 'Pending',
-    rider_name VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+### food_items  (called `foods` in the old planning notes)
+| Column | Notes |
+|---|---|
+| `food_id` | primary key |
+| `category_id` | FK -> `categories` |
+| `food_name`, `description` | `UNIQUE (category_id, food_name)` stops duplicate dishes in one category |
+| `price` | `DECIMAL(10,2)`, `CHECK (price > 0)` |
+| `image` | web path: `/food-images/x.jpg` (demo) or `/uploads/x.jpg` (admin upload) or `NULL` |
+| `availability` | `1` = shown to students, `0` = hidden / sold out |
+| `created_at`, `updated_at` | |
 
-    FOREIGN KEY (user_id)
-        REFERENCES users(user_id)
-);
+Index `(availability, category_id)` speeds up the menu query.
+
+### orders  (one row = one receipt)
+| Column | Notes |
+|---|---|
+| `order_id` | primary key |
+| `user_id` | FK -> `users` |
+| `order_number` | UNIQUE receipt number, format `FG-YYYYMMDD-<order_id padded to 4>` |
+| `total_amount` | calculated by the server from `food_items.price` |
+| `order_status` | `pending` (initial), `accepted`, `rejected`, `preparing`, `ready_for_pickup`, `completed`, `canceled` |
+| `payment_status` | `unpaid` (initial) / `paid` - set by the cashier |
+| `pickup_time` | kept from the old schema, not used now |
+| `created_at` | order date and time on the receipt |
+
+Indexes: `user_id`, `order_status`, `created_at`.
+
+### order_items  (the lines on the receipt)
+`order_item_id`, `order_id` (FK, `ON DELETE CASCADE`), `food_id` (FK, `ON DELETE SET NULL`), `food_name`, `quantity` (`CHECK > 0`), `unit_price`, `subtotal`.
+`food_name`, `unit_price` and `subtotal` are **copied** at order time. So an old receipt stays correct when the admin renames, re-prices or deletes the food.
+
+## How an order is saved (transaction)
+
+```text
+BEGIN
+  SELECT prices + availability of the cart foods        -- the real prices
+  INSERT INTO orders ...                                -- total from the database prices
+  UPDATE orders SET order_number = 'FG-...'             -- needs the new order_id
+  INSERT INTO order_items ...                           -- all lines
+COMMIT                                                  -- on any error: ROLLBACK, nothing is saved
 ```
 
-### 2.4 `order_items`
+## Design decisions (differences from the old notes)
 
-Stores the individual food items included in each order.
-
-```sql
-CREATE TABLE order_items (
-    item_id INT AUTO_INCREMENT PRIMARY KEY,
-    order_id INT NOT NULL,
-    food_id INT NOT NULL,
-    branch ENUM('Branch A', 'Branch B'),
-    quantity INT NOT NULL,
-    price DECIMAL(10,2) NOT NULL,
-    subtotal DECIMAL(10,2) NOT NULL,
-
-    FOREIGN KEY (order_id)
-        REFERENCES orders(order_id),
-
-    FOREIGN KEY (food_id)
-        REFERENCES foods(food_id)
-);
-```
-
-## 3. Verify the Database
-
-Show all tables:
-
-```sql
-SHOW TABLES;
-```
-
-Check each table's structure:
-
-```sql
-DESCRIBE users;
-DESCRIBE foods;
-DESCRIBE orders;
-DESCRIBE order_items;
-```
-
-## 4. Database Relationships
-
-- One user can place many orders.
-- One order can contain many order items.
-- Each order item refers to one food item.
-- Each order belongs to one user.
-
-## 5. Important Notes
-
-- Execute the SQL in order: database, `users`, `foods`, `orders`, then `order_items`.
-- The `user_id`, `order_id`, and `food_id` columns connect the tables through foreign keys.
-- Store passwords as secure password hashes in the application; never store plain-text passwords.
-- The current `foods` table does not yet link each food to its restaurant owner. To support owner-specific menu management, consider adding an `owner_id` column that references `users(user_id)` and validating that the referenced user has the `restaurant_owner` role.
-
----
+- The real SQL dump used the table name **`food_items`** (not `foods`) and has **no `branch`** column; `Docs/database.md` and `plan2.md` described a different design (delivery, riders, branches). We kept the real table names so teammates' databases still match. If branches are needed later, add a nullable `branch` column to `food_items`.
+- Money columns are `DECIMAL`, and the server adds prices in whole paisa to avoid floating-point errors.
+- Dates are stored and exchanged in UTC and displayed in the viewer's own time zone.
+- The old dump contained plain-text passwords and real e-mail addresses/phone numbers of team members. The new seed contains no personal data. Run `npm run hash-passwords` once if you keep the old accounts.
