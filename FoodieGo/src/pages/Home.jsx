@@ -1,98 +1,45 @@
-import { useState } from "react";
-import "../css-folder/Home.css";
-import { Link } from "react-router-dom";
-import logo from "../assets/images/FoodieGo_logo.png";
-import { UserRound, Menu, X } from "lucide-react";
+// pages/Home.jsx
+// The landing page. The navbar and footer come from the shared layout (App.jsx).
+// Category cards are loaded from the database through the API, so they always
+// match the real menu.
 
-const images = import.meta.glob(
-  "../assets/Category_img/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
+import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useApi } from '../hooks/useApi.js';
+import { menuApi } from '../services/api.js';
+import '../css folder/Home.css';
+
+// A small emoji for each category name (new categories fall back to a plate).
+const CATEGORY_ICONS = { Breakfast: '🥞', Lunch: '🍛', Snacks: '🍟', Desserts: '🍰', Drinks: '🥤' };
+
+// "How ordering works" - the real FoodieGo flow (receipt + cashier, no online payment).
+const steps = [
   {
-    eager: true,
-    query: "?url",
-    import: "default",
-  },
-);
-const getImage = (path) => images[`../assets/Category_img/${path}`];
-
-const categories = [
-  { icon: "🍔", name: "Burgers", count: "12 places" },
-  { icon: "🍕", name: "Pizza", count: "8 places" },
-  { icon: "🍜", name: "Asian food", count: "15 places" },
-  { icon: "🥗", name: "Healthy", count: "10 places" },
-];
-
-const benefits = [
-  {
-    icon: "⌖",
-    title: "Local favorites",
-    description: "Discover highly rated restaurants around your neighborhood.",
+    icon: '1',
+    title: 'Choose your food',
+    description: 'Browse the canteen menu, search by name and add your favourites to the cart.',
   },
   {
-    icon: "⚡",
-    title: "Fast delivery",
-    description: "Follow your order from the kitchen to your front door.",
+    icon: '2',
+    title: 'Get your receipt',
+    description: 'Confirm your order and a receipt with a unique number appears on your phone or computer.',
   },
   {
-    icon: "♧",
-    title: "Made for you",
-    description: "Find meals that match your taste, schedule, and budget.",
+    icon: '3',
+    title: 'Pay at the cashier',
+    description: 'Show or print the receipt. The cashier checks your order and collects the money.',
   },
 ];
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
+  // Load the categories once when the page opens. If it fails the section is simply hidden:
+  // the rest of the home page does not depend on it.
+  const { data } = useApi(() => menuApi.getCategories(), []);
+  const categories = (data?.categories ?? []).filter((category) => category.foodCount > 0);
 
   return (
     <main className="home-page">
-      <header className="home-header">
-        <Link className="home-brand" to="/" aria-label="FoodieGo home">
-          <img src={logo} alt="FoodieGo" />
-        </Link>
-
-        <nav
-          className={`home-nav${menuOpen ? " home-nav-open" : ""}`}
-          aria-label="Main navigation"
-        >
-          <Link to="/" onClick={() => setMenuOpen(false)}>
-            Home
-          </Link>
-          <Link to="/about" onClick={() => setMenuOpen(false)}>
-            About
-          </Link>
-          <Link to="/menu" onClick={() => setMenuOpen(false)}>
-            Menu
-          </Link>
-          <Link to="/pages" onClick={() => setMenuOpen(false)}>
-            Category
-          </Link>
-          <Link to="/blog" onClick={() => setMenuOpen(false)}>
-            Blog
-            
-          </Link>
-          <Link
-            to="/login"
-            className="home-nav-cta"
-            onClick={() => setMenuOpen(false)}
-          >
-            <UserRound size={16} strokeWidth={2} />
-            <span className="home-nav-cta-text">Sign in</span>
-          </Link>
-        </nav>
-
-        <button
-          type="button"
-          className="home-mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? (
-            <X size={24} strokeWidth={2} />
-          ) : (
-            <Menu size={24} strokeWidth={2} />
-          )}
-        </button>
-      </header>
       <section className="home-hero">
         <div className="home-hero-content">
           <p className="home-eyebrow">Good food. Good mood.</p>
@@ -100,117 +47,92 @@ export default function Home() {
             Your next
             <span> favorite meal</span>
             <br />
-            is just Link click away.
+            is just a click away.
           </h1>
           <p className="home-hero-copy">
-            Order delicious meals from the best local restaurants and enjoy
-            fresh food delivered right to your door.
+            Pick your food from the Eastern University canteen, get a receipt on your phone or computer, and pay at the
+            cashier. Ordering has never been this easy.
           </p>
           <div className="home-actions">
             <Link className="home-button home-button-primary" to="/menu">
               Explore the menu <span aria-hidden="true">→</span>
             </Link>
-            <Link className="home-button home-button-secondary" to="/register">
-              Create an account
-            </Link>
-          </div>
-          <div className="home-trust">
-            <div className="home-avatar-stack" aria-hidden="true">
-              <span>
-                <img
-                  src={getImage("PeoplePic/zimiapic.PNG")}
-                  alt="Breakfast"
-                />{" "}
-              </span>
-              <span>
-                <img
-                  src={getImage("PeoplePic/zimiapic.PNG")}
-                  alt="Breakfast"
-                />{" "}
-              </span>
-              <span>
-                <img
-                  src={getImage("PeoplePic/musa.jpg")}
-                  alt="Breakfast"
-                />{" "}
-              </span>
-            </div>
-            <p>
-              <strong>2,000+</strong> happy food lovers
-            </p>
+            {user ? (
+              <Link className="home-button home-button-secondary" to={user.role === 'admin' ? '/admin' : '/my-orders'}>
+                {user.role === 'admin' ? 'Open admin panel' : 'My orders'}
+              </Link>
+            ) : (
+              <Link className="home-button home-button-secondary" to="/register">
+                Create an account
+              </Link>
+            )}
           </div>
         </div>
 
-        <div className="home-hero-art" aria-label="A delicious bowl of food">
+        <div className="home-hero-art" aria-label="Delicious food from the canteen">
           <div className="home-art-glow" />
-          <div
-            className="home-food-bowl"
-            role="img"
-            aria-label="Bowl of noodles"
-          >
-            <img
-              src={images["../assets/Category_img/Desserts/Desserts.jpg"]}
-              alt="Delicious desserts"
-              className="home-food-image"
-            />
+          <div className="home-food-bowl">
+            <img src="/category-images/desserts.jpg" alt="Delicious desserts" className="home-food-image" />
           </div>
           <div className="home-floating-card home-rating-card">
-            <span className="home-card-icon">★</span>
+            <span className="home-card-icon">৳</span>
             <span>
-              <strong>4.9</strong>
-              <small>Customer rating</small>
+              <strong>Pay at cashier</strong>
+              <small>No online payment</small>
             </span>
           </div>
           <div className="home-floating-card home-delivery-card">
-            <span className="home-card-icon">⌁</span>
+            <span className="home-card-icon">🧾</span>
             <span>
-              <strong>25 min</strong>
-              <small>Average delivery</small>
+              <strong>Print receipt</strong>
+              <small>or show it on your phone</small>
             </span>
           </div>
         </div>
       </section>
 
-      <section className="home-section home-category-section">
-        <div className="home-section-heading">
-          <div>
-            <p className="home-eyebrow">What are you craving?</p>
-            <h2>Browse by category</h2>
-          </div>
-          <Link className="home-text-link" to="/menu">
-            View all <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-
-        <div className="home-category-grid">
-          {categories.map((category) => (
-            <Link className="home-category-card" to="/menu" key={category.name}>
-              <span className="home-category-icon">{category.icon}</span>
-              <strong>{category.name}</strong>
-              <small>{category.count}</small>
+      {categories.length > 0 && (
+        <section className="home-section home-category-section">
+          <div className="home-section-heading">
+            <div>
+              <p className="home-eyebrow">What are you craving?</p>
+              <h2>Browse by category</h2>
+            </div>
+            <Link className="home-text-link" to="/menu">
+              View all <span aria-hidden="true">→</span>
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+
+          <div className="home-category-grid">
+            {categories.map((category) => (
+              <Link className="home-category-card" to={`/menu?category=${category.id}`} key={category.id}>
+                <span className="home-category-icon">{CATEGORY_ICONS[category.name] || '🍽️'}</span>
+                <strong>{category.name}</strong>
+                <small>
+                  {category.foodCount} {category.foodCount === 1 ? 'item' : 'items'}
+                </small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="home-section home-benefits-section">
         <div className="home-section-heading home-benefits-heading">
           <div>
-            <p className="home-eyebrow">Why FoodieGo?</p>
-            <h2>More than just delivery</h2>
+            <p className="home-eyebrow">How it works</p>
+            <h2>From menu to meal in three steps</h2>
           </div>
-          <p>
-            Everything you need for a better way to enjoy your favorite food.
-          </p>
+          <p>A simple way for students to order, without waiting in a long line.</p>
         </div>
         <div className="home-benefits-grid">
-          {benefits.map((benefit) => (
-            <article className="home-benefit" key={benefit.title}>
+          {steps.map((step) => (
+            <article className="home-benefit" key={step.title}>
               <span className="home-benefit-icon" aria-hidden="true">
-                {benefit.icon}
+                {step.icon}
               </span>
-              <h3>{benefit.title}</h3>
-              <p>{benefit.description}</p>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
             </article>
           ))}
         </div>

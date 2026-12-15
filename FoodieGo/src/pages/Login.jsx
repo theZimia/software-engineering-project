@@ -1,88 +1,107 @@
+// pages/Login.jsx
+// Login with Student ID + password (admins use the admin ID created by `npm run seed:admin`).
+// The form calls login() from AuthContext, which calls  POST /api/auth/login.
 
-import React, { useState } from "react";
-import "../css-folder/Login.css";
+import { useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
+import '../css folder/Login.css';
 
-const Login = () => {
+export default function Login() {
+  const { user, login } = useAuth();
+  const location = useLocation();
+
+  const [studentId, setStudentId] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleLogin = (e) => {
-    e.preventDefault();
+  // ProtectedRoute remembers the page the visitor wanted (e.g. /checkout) in location.state.from.
+  const from = location.state?.from;
+  const returnTo = from ? from.pathname + (from.search || '') : null;
 
-    alert("Login button clicked!");
-  };
+  // Already logged in (or just logged in successfully) -> leave the login page.
+  if (user) {
+    return <Navigate to={returnTo || (user.role === 'admin' ? '/admin' : '/')} replace />;
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault(); // stop the browser from reloading the page
+    setError('');
+
+    if (!studentId.trim() || !password) {
+      setError('Please enter your student ID and password.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await login(studentId.trim(), password); // on success `user` is set and this page redirects
+    } catch (err) {
+      setError(err.message); // e.g. "Invalid student ID or password."
+      setSubmitting(false);
+    }
+  }
 
   return (
-    <div className="login-page">
-
-      {/* Login Card */}
+    <main className="login-page">
       <div className="login-card">
-
         <div className="login-header">
-          <h2>Welcome Back!</h2>
-          <p>Login to continue with FoodieGo.</p>
+          <h1>Welcome Back!</h1>
+          <p>Log in with your student ID to continue with FoodieGo.</p>
         </div>
 
-        <form onSubmit={handleLogin}>
+        {returnTo && <div className="alert alert-info">Please log in to continue.</div>}
+        {error && (
+          <div className="alert alert-error" role="alert">
+            {error}
+          </div>
+        )}
 
-          {/* Email */}
+        <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
-            <label>Email Address</label>
+            <label htmlFor="studentId">Student ID</label>
             <input
-              type="email"
-              placeholder="Enter your email"
-              required
+              id="studentId"
+              className="input"
+              type="text"
+              inputMode="text"
+              autoComplete="username"
+              placeholder="e.g. 241400055"
+              value={studentId}
+              onChange={(event) => setStudentId(event.target.value)}
+              autoFocus
             />
           </div>
 
-          {/* Password */}
           <div className="form-group">
-            <label>Password</label>
-
+            <label htmlFor="password">Password</label>
             <div className="password-wrapper">
               <input
-                type={showPassword ? "text" : "password"}
+                id="password"
+                className="input"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 placeholder="Enter your password"
-                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
               />
-
-              <button
-                type="button"
-                className="toggle-password"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? "Hide" : "Show"}
+              <button type="button" className="toggle-password" onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
           </div>
 
-          {/* Options */}
-          <div className="login-options">
-
-            <label className="remember">
-              <input type="checkbox" />
-              Remember me
-            </label>
-
-            <a href="#">Forgot Password?</a>
-
-          </div>
-
-          {/* Login Button */}
-          <button type="submit" className="login-btn">
-            Sign In
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+            {submitting ? 'Signing in...' : 'Sign In'}
           </button>
-
         </form>
 
-        {/* Register */}
         <div className="signup-text">
-          Don't have an account?
-          <a href="#"> Create Account</a>
+          Don't have an account? <Link to="/register">Create Account</Link>
         </div>
-
       </div>
-    </div>
+    </main>
   );
-};
-
-export default Login;
+}
