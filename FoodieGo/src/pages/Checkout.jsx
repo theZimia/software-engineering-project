@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import { orderApi } from '../services/api.js';
 import { formatPrice } from '../utils/format.js';
-import '../css folder/Cart.css';
+import '../css-folder/Cart.css';
 
 export default function Checkout() {
   const { user } = useAuth();

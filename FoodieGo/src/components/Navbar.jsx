@@ -9,7 +9,7 @@ import { Menu, ShoppingCart, X } from 'lucide-react';
 import logo from '../assets/images/FoodieGo_logo.png';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
-import '../css folder/Navbar.css';
+import '../css-folder/Navbar.css';
 
 // NavLink adds the CSS class "active" to the link of the page we are on.
 const linkClass = ({ isActive }) => (isActive ? 'active' : '');

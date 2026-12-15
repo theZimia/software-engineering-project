@@ -7,7 +7,7 @@ import { EmptyState, ErrorMessage, Loading } from '../components/StatusMessage.j
 import { useApi } from '../hooks/useApi.js';
 import { orderApi } from '../services/api.js';
 import { formatDateTime, formatPrice, paymentLabel, statusLabel } from '../utils/format.js';
-import '../css folder/Receipt.css';
+import '../css-folder/Receipt.css';
 
 export default function MyOrders() {
   const { data, loading, error, reload } = useApi(() => orderApi.listMine(), []);

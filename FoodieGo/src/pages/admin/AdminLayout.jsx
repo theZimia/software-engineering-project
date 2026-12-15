@@ -6,7 +6,7 @@
 // API behind it is protected again by requireAdmin on the server.
 
 import { NavLink, Outlet } from 'react-router-dom';
-import '../../css folder/Admin.css';
+import '../../css-folder/Admin.css';
 
 const tabClass = ({ isActive }) => `admin-tab${isActive ? ' admin-tab-active' : ''}`;
 

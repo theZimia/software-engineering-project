@@ -8,7 +8,7 @@
 
 import logo from '../assets/images/FoodieGo_logo.png';
 import { formatDateTime, formatPrice, paymentLabel, statusLabel } from '../utils/format.js';
-import '../css folder/Receipt.css';
+import '../css-folder/Receipt.css';
 
 export default function Receipt({ order }) {
   return (
