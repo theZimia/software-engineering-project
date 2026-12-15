@@ -2,7 +2,7 @@
 // The footer shown on every page.
 
 import { Link } from 'react-router-dom';
-import '../css folder/Footer.css';
+import '../css-folder/Footer.css';
 
 const currentYear = new Date().getFullYear(); // calculated once when the file loads
 

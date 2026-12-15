@@ -15,7 +15,7 @@ import { ErrorMessage, Loading } from '../components/StatusMessage.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { authApi } from '../services/api.js';
-import '../css folder/Login.css';
+import '../css-folder/Login.css';
 
 // Returns an object like { studentId: 'message' } - empty when everything is fine.
 function validateForm(values, rules) {

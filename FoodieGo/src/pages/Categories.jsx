@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 import { EmptyState, ErrorMessage, Loading } from '../components/StatusMessage.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { categoryImageUrl, menuApi } from '../services/api.js';
-import '../css folder/Categories.css';
+import '../css-folder/Categories.css';
 
 export default function Categories() {
   const { data, loading, error, reload } = useApi(() => menuApi.getCategories(), []);

@@ -13,7 +13,7 @@ import FoodCard from '../components/FoodCard.jsx';
 import { EmptyState, ErrorMessage, Loading } from '../components/StatusMessage.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { menuApi } from '../services/api.js';
-import '../css folder/Menu.css';
+import '../css-folder/Menu.css';
 
 export default function Menu() {
   const [searchParams, setSearchParams] = useSearchParams();

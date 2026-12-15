@@ -12,7 +12,7 @@ import { EmptyState } from '../components/StatusMessage.jsx';
 import { MAX_QUANTITY, useCart } from '../context/CartContext.jsx';
 import { menuApi } from '../services/api.js';
 import { formatPrice } from '../utils/format.js';
-import '../css folder/Cart.css';
+import '../css-folder/Cart.css';
 
 export default function Cart() {
   const { items, totalItems, totalPrice, setQuantity, removeItem, clearCart, syncWithMenu } = useCart();

@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { menuApi } from '../services/api.js';
-import '../css folder/Home.css';
+import '../css-folder/Home.css';
 
 // A small emoji for each category name (new categories fall back to a plate).
 const CATEGORY_ICONS = { Breakfast: '🥞', Lunch: '🍛', Snacks: '🍟', Desserts: '🍰', Drinks: '🥤' };
