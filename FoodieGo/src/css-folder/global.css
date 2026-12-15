@@ -1,0 +1,449 @@
+/* =====================================================================
+   global.css  -  shared design tokens and building blocks for the WHOLE site.
+   Colours, buttons, forms, cards, badges, alerts, tables, dialogs.
+   Page-specific styles live in the other files of this folder.
+   ===================================================================== */
+
+:root {
+  /* FoodieGo brand colours (orange identity kept from the original design) */
+  --orange: #f47b20;
+  --orange-dark: #e0640d; /* hover colour and text-on-white: a bit darker = easier to read */
+  --orange-soft: #fff3e7;
+  --yellow: #ffb82e;
+
+  --ink: #172033; /* main text */
+  --muted: #687386; /* secondary text */
+  --bg: #fffaf4; /* page background */
+  --surface: #ffffff; /* cards */
+  --border: #f0e2d0;
+
+  --success: #187a43;
+  --success-soft: #e6f6ed;
+  --danger: #c93434;
+  --danger-soft: #fdecec;
+  --warning: #8a5a00;
+  --warning-soft: #fff4d6;
+  --info: #1f4fa3;
+  --info-soft: #eaf1ff;
+
+  --radius: 14px;
+  --shadow-sm: 0 2px 8px rgba(23, 32, 51, 0.06);
+  --shadow-md: 0 12px 32px rgba(23, 32, 51, 0.1);
+
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--orange-dark);
+}
+
+/* Keyboard users get a clear focus ring */
+:focus-visible {
+  outline: 3px solid rgba(244, 123, 32, 0.55);
+  outline-offset: 2px;
+}
+
+/* ---------- Page layout helpers ---------- */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+  min-height: 60vh;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+}
+
+.page-header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.2rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 100ms ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--orange-dark);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #c9560a;
+}
+
+.btn-outline {
+  background: #fff;
+  color: var(--orange-dark);
+  border-color: var(--orange);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--orange-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--orange);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #a82424;
+}
+
+.btn-sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+
+/* ---------- Forms ---------- */
+.form-group {
+  margin-bottom: 1.1rem;
+}
+
+.form-group label,
+.form-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid #e6d6c1;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--orange);
+  outline: 3px solid rgba(244, 123, 32, 0.2);
+}
+
+.textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.input[readonly] {
+  background: #f7f1e8;
+  color: var(--muted);
+}
+
+.input-error {
+  border-color: var(--danger);
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.83rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- Alerts and status boxes ---------- */
+.alert {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  font-size: 0.93rem;
+  border: 1px solid transparent;
+}
+
+.alert-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #f4c2c2;
+}
+
+.alert-success {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: #b9e3c9;
+}
+
+.alert-info {
+  background: var(--info-soft);
+  color: var(--info);
+  border-color: #c5d7f7;
+}
+
+.alert-warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-color: #f3dd9a;
+}
+
+.state-box {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted);
+}
+
+.state-box h2 {
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+.state-icon {
+  font-size: 2.4rem;
+  display: block;
+  margin-bottom: 0.6rem;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 0.8rem;
+  border: 4px solid #f3dcc3;
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+/* ---------- Badges (order status etc.) ---------- */
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #eee;
+  color: #444;
+}
+
+.badge-pending,
+.badge-unpaid {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.badge-accepted,
+.badge-preparing,
+.badge-ready_for_pickup {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.badge-completed,
+.badge-paid,
+.badge-available {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.badge-rejected,
+.badge-canceled,
+.badge-hidden {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- Tables (wide tables scroll sideways on phones instead of breaking the page) ---------- */
+.table-wrap {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid #f3e8d9;
+}
+
+.table th {
+  background: #fff7ee;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Modal dialog (delete confirmation, food form) ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(23, 32, 51, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 440px;
+  padding: 1.5rem;
+}
+
+.modal-wide {
+  max-width: 600px;
+}
+
+.modal h2 {
+  font-size: 1.25rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+/* ---------- Anything with this class disappears when printing ---------- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

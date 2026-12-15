@@ -1,0 +1,258 @@
+
+.categories-page {
+  min-height: 60vh;
+  background: #fffaf5;
+  padding-bottom: 70px;
+}
+
+/* Heading */
+
+.categories-hero {
+  text-align: center;
+  padding: 75px 20px 55px;
+  max-width: 750px;
+  margin: auto;
+}
+
+.categories-eyebrow {
+  display: inline-block;
+  color: #e77b36;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.categories-hero h1 {
+  font-size: 46px;
+  font-weight: 800;
+  color: #262626;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+
+.categories-hero h1 span {
+  color: #e77b36;
+}
+
+.categories-hero p {
+  color: #777;
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 600px;
+  margin: auto;
+}
+
+/* Category Grid */
+
+.categories-container {
+  max-width: 1200px;
+  padding: 0 25px;
+  margin: auto;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+/* Category Card */
+
+.category-item {
+  display: block;
+  text-decoration: none;
+  background: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.05);
+  transition: all 0.35s ease;
+}
+
+.category-item:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.10);
+}
+
+/* Image */
+
+.category-item-image {
+  height: 270px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: #f0e9e1;
+}
+
+.category-item-image img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.category-item:hover .category-item-image img {
+  transform: scale(1.08);
+}
+
+.category-image-placeholder {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+}
+
+.category-number {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #e77b36;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.category-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.20),
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+/* Content */
+
+.category-item-content {
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.category-item-content h2 {
+  font-size: 24px;
+  font-weight: 750;
+  color: #292929;
+  margin-bottom: 8px;
+}
+
+.category-item-content p {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.6;
+}
+
+.category-arrow {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff0e5;
+  color: #e77b36;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.category-item:hover .category-arrow {
+  background: #e77b36;
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+/* Bottom Section */
+
+.categories-bottom {
+  text-align: center;
+  padding: 65px 20px 10px;
+}
+
+.categories-bottom h2 {
+  font-size: 25px;
+  color: #292929;
+  margin-bottom: 12px;
+}
+
+.categories-bottom p {
+  color: #888;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+  .categories-hero {
+    padding: 60px 20px 40px;
+  }
+
+  .categories-hero h1 {
+    font-size: 36px;
+  }
+
+  .categories-grid {
+    gap: 20px;
+  }
+
+  .category-item-image {
+    height: 220px;
+  }
+
+  .category-item-content {
+    padding: 18px;
+  }
+
+  .category-item-content h2 {
+    font-size: 21px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 550px) {
+  .categories-hero {
+    padding: 45px 20px 35px;
+  }
+
+  .categories-hero h1 {
+    font-size: 30px;
+  }
+
+  .categories-hero p {
+    font-size: 14px;
+  }
+
+  .categories-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .category-item-image {
+    height: 230px;
+  }
+
+  .category-item-content {
+    padding: 18px 20px;
+  }
+
+  .categories-bottom {
+    padding-top: 45px;
+  }
+
+  .categories-bottom h2 {
+    font-size: 21px;
+  }
+}

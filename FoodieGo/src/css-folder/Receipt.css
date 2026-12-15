@@ -1,0 +1,290 @@
+/* Receipt.css - the cashier receipt (screen, phone and PRINT) and the "My orders" list. */
+
+.receipt-page {
+  max-width: 560px;
+}
+
+.receipt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.receipt-hint {
+  margin: 0.5rem 0 1.25rem;
+}
+
+/* ---------- The receipt paper ---------- */
+.receipt {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 1.75rem 1.5rem;
+}
+
+.receipt-header {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.receipt-logo {
+  width: 150px;
+  height: auto;
+}
+
+.receipt-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.receipt-header h2 {
+  margin: 0.4rem 0 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.receipt-number-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.7rem;
+  margin-bottom: 1rem;
+  border: 2px dashed var(--orange);
+  border-radius: 10px;
+  background: var(--orange-soft);
+}
+
+.receipt-number-box span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.receipt-number-box strong {
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+.receipt-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem 1rem;
+  margin: 0 0 1.25rem;
+}
+
+.receipt-meta dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.receipt-meta dd {
+  margin: 0.1rem 0 0;
+  font-weight: 650;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.receipt-table th,
+.receipt-table td {
+  padding: 0.55rem 0.4rem;
+  text-align: left;
+  border-bottom: 1px solid #eadfce;
+}
+
+.receipt-table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 2px solid var(--ink);
+}
+
+.receipt-table tfoot th,
+.receipt-table tfoot td {
+  border-bottom: none;
+  border-top: 2px solid var(--ink);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.receipt-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one-line "2 × ৳25.00" cell is only used on phones */
+.cell-detail {
+  display: none;
+}
+
+.receipt-note {
+  margin: 1.25rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px dashed #c9b79f;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Phones: each item becomes two short lines instead of 4 cramped columns ---------- */
+@media (max-width: 520px) {
+  .receipt {
+    padding: 1.25rem 1rem;
+  }
+
+  .receipt-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-table thead {
+    display: none;
+  }
+
+  .receipt-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eadfce;
+  }
+
+  .receipt-table tbody td {
+    padding: 0.1rem 0.2rem;
+    border: none;
+  }
+
+  .cell-item {
+    grid-column: 1 / -1;
+    font-weight: 650;
+  }
+
+  .cell-qty,
+  .cell-unit {
+    display: none;
+  }
+
+  .cell-detail {
+    display: block;
+    color: var(--muted);
+  }
+
+  .receipt-table tfoot tr {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .receipt-table tfoot th {
+    border-top: 2px solid var(--ink);
+    flex: 1;
+    text-align: left;
+  }
+
+  .receipt-table tfoot td {
+    border-top: 2px solid var(--ink);
+  }
+}
+
+/* ---------- My orders list ---------- */
+.order-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.order-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.order-row p {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+}
+
+.order-row-number {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.order-row-number:hover {
+  color: var(--orange-dark);
+}
+
+.order-row-badges {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.order-row-total {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  .order-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .order-row-badges,
+  .order-row .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =====================================================================
+   PRINTING  (window.print)
+   Only the receipt is printed: the navbar, footer, buttons and banners all
+   carry the class "no-print" and are removed by global.css.
+   ===================================================================== */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .page,
+  .receipt-page {
+    padding: 0 !important;
+    margin: 0 auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .receipt {
+    box-shadow: none !important;
+    border: 1px solid #666 !important;
+    border-radius: 0 !important;
+    max-width: 460px;
+    margin: 0 auto;
+    break-inside: avoid; /* never split one receipt over two pages */
+  }
+
+  /* keep the coloured badges and the orange receipt-number box on paper */
+  .receipt .badge,
+  .receipt-number-box {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
