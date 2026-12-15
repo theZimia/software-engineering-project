@@ -1,154 +1,93 @@
+/* Login.css - login AND register pages (same centred card, same orange look as before). */
 
 .login-page {
-  min-height: 100vh;
+  min-height: 70vh;
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 30px;
-
-  background-image: url("/foodiego-login-bg.png");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  padding: 2.5rem 1.25rem;
+  /* A soft warm gradient (the old background picture file was missing from the project). */
+  background: radial-gradient(circle at 15% 10%, #ffe6cc 0%, transparent 45%), radial-gradient(circle at 90% 90%, #ffd9a8 0%, transparent 40%), var(--bg);
 }
 
 .login-card {
   width: 100%;
-  max-width: 420px;
-  padding: 40px;
-
-  background: rgba(255, 255, 255, 0.95);
+  max-width: 440px;
+  padding: 2.25rem;
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid #f3e5d3;
   border-radius: 20px;
-
   box-shadow: 0 15px 45px rgba(30, 40, 60, 0.12);
 }
 
 .login-header {
-  margin-bottom: 30px;
+  margin-bottom: 1.5rem;
 }
 
-.login-header h2 {
-  font-size: 30px;
+.login-header h1 {
+  font-size: 1.9rem;
   color: #192235;
-  margin-bottom: 10px;
+  margin-bottom: 0.4rem;
   text-align: center;
 }
 
 .login-header p {
-  font-size: 14px;
-  color: #777;
+  font-size: 0.92rem;
+  color: var(--muted);
   text-align: center;
-}
-
-.form-group {
-  margin-bottom: 20px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #192235;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #e6e1d8;
-  border-radius: 10px;
-  outline: none;
-  font-size: 14px;
-}
-
-.form-group input:focus {
-  border-color: #f58220;
+  margin: 0;
 }
 
 .password-wrapper {
   position: relative;
 }
 
-.password-wrapper input {
-  padding-right: 65px;
+.password-wrapper .input {
+  padding-right: 4.2rem;
 }
 
 .toggle-password {
   position: absolute;
-  right: 12px;
+  right: 0.8rem;
   top: 50%;
   transform: translateY(-50%);
   border: none;
   background: transparent;
-  color: #f58220;
-  font-weight: 600;
+  color: var(--orange-dark);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.login-options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 10px 0 25px;
-  font-size: 12px;
-}
-
-.remember {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #555;
-}
-
-.remember input {
-  accent-color: #f58220;
-}
-
-.login-options a {
-  color: #f58220;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.login-btn {
-  width: 100%;
-  padding: 15px;
-  border: none;
+.email-preview {
+  padding: 0.7rem 0.9rem;
+  border: 1.5px dashed #e6d6c1;
   border-radius: 10px;
-  background: #f58220;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
+  background: #fffaf2;
+  font-size: 0.92rem;
+  word-break: break-all;
 }
 
-.login-btn:hover {
-  background: #e76e0c;
-  transform: translateY(-2px);
+.email-preview-empty {
+  color: var(--muted);
 }
 
 .signup-text {
   text-align: center;
-  margin-top: 25px;
-  font-size: 13px;
-  color: #777;
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
 .signup-text a {
-  color: #f58220;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
 }
 
 @media (max-width: 600px) {
-  .login-page {
-    padding: 20px;
-  }
-
   .login-card {
-    padding: 28px 22px;
+    padding: 1.75rem 1.25rem;
   }
 }

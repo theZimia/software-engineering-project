@@ -1,36 +1,93 @@
+// App.jsx
+// The "map" of the website: which URL shows which page.
+//
+//   Layout      = Navbar + the current page + Footer (shown on every page)
+//   <Route path="/menu" element={<Menu />} />   = "when the URL is /menu, show the Menu page"
+//   ProtectedRoute = pages that need a login (and adminOnly = need the admin role)
+//
+// The two Providers make the login state (AuthContext) and the shopping cart
+// (CartContext) available to every component below them.
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import Footer from './components/Footer.jsx';
+import Navbar from './components/Navbar.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { CartProvider } from './context/CartContext.jsx';
+import Cart from './pages/Cart.jsx';
+import Categories from './pages/Categories.jsx';
+import Checkout from './pages/Checkout.jsx';
+import Home from './pages/Home.jsx';
+import Login from './pages/Login.jsx';
+import Menu from './pages/Menu.jsx';
+import MyOrders from './pages/MyOrders.jsx';
+import NotFound from './pages/NotFound.jsx';
+import OrderReceipt from './pages/OrderReceipt.jsx';
+import Register from './pages/Register.jsx';
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import AdminFoods from './pages/admin/AdminFoods.jsx';
+import AdminLayout from './pages/admin/AdminLayout.jsx';
+import AdminOrders from './pages/admin/AdminOrders.jsx';
 
-import Home from "./pages/Home.jsx";
-import Login from "./pages/Login.jsx";
-import Categories from "./pages/Categories.jsx";
+// The frame around every page. <Outlet /> is replaced by the page of the matching route.
+function Layout() {
+  const { pathname } = useLocation();
 
-import Breakfast from "./components/Categories/Breakfast.jsx";
-import Lunch from "./components/Categories/Lunch.jsx";
-import Snacks from "./components/Categories/Snacks.jsx";
-import Desserts from "./components/Categories/Desserts.jsx";
+  // Start at the top of the page whenever we move to another page.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  return (
+    <>
+      <Navbar />
+      <Outlet />
+      <Footer />
+    </>
+  );
+}
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        {/* Main Pages */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
+      <AuthProvider>
+        <CartProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              {/* Public pages */}
+              <Route path="/" element={<Home />} />
+              <Route path="/menu" element={<Menu />} />
+              <Route path="/categories" element={<Categories />} />
+              <Route path="/pages" element={<Navigate to="/categories" replace />} /> {/* old URL */}
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-        {/* Categories */}
-        <Route path="/pages" element={<Categories />} />
-        <Route path="/categories" element={<Categories />} />
+              {/* Pages that need a student (or admin) login */}
+              <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+              <Route path="/my-orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+              <Route path="/receipt/:orderNumber" element={<ProtectedRoute><OrderReceipt /></ProtectedRoute>} />
 
-        {/* Individual Category Pages */}
-        <Route path="/breakfast" element={<Breakfast />} />
-        <Route path="/lunch" element={<Lunch />} />
-        <Route path="/snacks" element={<Snacks />} />
-        <Route path="/desserts" element={<Desserts />} />
+              {/* Admin area: AdminLayout shows its tabs, and the child route fills its <Outlet /> */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute adminOnly>
+                    <AdminLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route index element={<AdminDashboard />} />
+                <Route path="foods" element={<AdminFoods />} />
+                <Route path="orders" element={<AdminOrders />} />
+              </Route>
 
-        {/* Unknown Routes */}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </CartProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

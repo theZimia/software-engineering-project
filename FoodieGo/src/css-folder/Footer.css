@@ -1,0 +1,54 @@
+/* Footer.css - the footer shown on EVERY page. */
+
+.site-footer {
+  background: #172033;
+  color: #cfd6e4;
+  margin-top: 2rem;
+}
+
+.site-footer-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 1.5rem;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  gap: 2rem;
+}
+
+.site-footer h3 {
+  color: #fff;
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.site-footer p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.site-footer a {
+  display: block;
+  color: #cfd6e4;
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 0.2rem 0;
+}
+
+.site-footer a:hover {
+  color: var(--yellow);
+}
+
+.site-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: center;
+  padding: 1rem 1.25rem;
+  font-size: 0.82rem;
+  color: #9aa6bd;
+}
+
+@media (max-width: 720px) {
+  .site-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
