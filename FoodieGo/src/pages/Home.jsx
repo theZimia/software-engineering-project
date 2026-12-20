@@ -31,10 +31,21 @@ const steps = [
   },
 ];
 
+// Popular menu items shown on the home page.
+// TODO: replace this sample list with real items from the API when ready.
+const popularItems = [
+  { id: 1, name: 'Vegetable Pizza 8"', price: 200, rating: 4, image: '/category-images/lunch.jpg', description: 'Loaded with fresh vegetables and cheese.' },
+  { id: 2, name: 'Vegetable Pizza 10"', price: 250, rating: 4, image: '/category-images/lunch.jpg', description: 'Bigger size, same cheesy goodness.' },
+  { id: 3, name: 'Yummy Chicken & Cheesy Fries', price: 399, rating: 5, image: '/category-images/snacks.jpg', description: 'Crispy fries with chicken and cheese sauce.' },
+  { id: 4, name: 'Red Sauce Pasta', price: 230, rating: 4, image: '/category-images/lunch.jpg', description: 'Red Sauce Pasta very delicious and spicy.' },
+  { id: 5, name: 'Extra Sauce', price: 30, rating: 4, image: '/category-images/snacks.jpg', description: 'Add extra sauce to any item.' },
+  { id: 6, name: 'Chicken Sub Burger', price: 219, rating: 5, image: '/category-images/snacks.jpg', description: 'Crispy chicken with fresh bun and sauce.' },
+  { id: 7, name: 'Super Tower Nachos', price: 299, rating: 4, image: '/category-images/snacks.jpg', description: 'Loaded nachos with cheese and toppings.' },
+  { id: 8, name: 'Prawn Curry', price: 280, rating: 5, image: '/category-images/lunch.jpg', description: 'Rich and flavourful prawn curry.' },
+];
+
 export default function Home() {
   const { user } = useAuth();
-  // Load the categories once when the page opens. If it fails the section is simply hidden:
-  // the rest of the home page does not depend on it.
   const { data } = useApi(() => menuApi.getCategories(), []);
   const categories = (data?.categories ?? []).filter((category) => category.foodCount > 0);
 
@@ -46,7 +57,6 @@ export default function Home() {
           <h1>
             Your next
             <span> favorite meal</span>
-            <br />
             is just a click away.
           </h1>
           <p className="home-hero-copy">
@@ -55,7 +65,7 @@ export default function Home() {
           </p>
           <div className="home-actions">
             <Link className="home-button home-button-primary" to="/menu">
-              Explore the menu <span aria-hidden="true">→</span>
+              Order Now <span aria-hidden="true">→</span>
             </Link>
             {user ? (
               <Link className="home-button home-button-secondary" to={user.role === 'admin' ? '/admin' : '/my-orders'}>
@@ -135,6 +145,46 @@ export default function Home() {
               <p>{step.description}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="home-section home-popular-section">
+        <div className="home-popular-heading">
+          <p className="home-popular-eyebrow">Crowd Favorites</p>
+          <h2>Popular Menu Items</h2>
+          <p>Discover our most-loved dishes, crafted to perfection by our expert culinary team.</p>
+        </div>
+
+        <div className="home-popular-grid">
+          {popularItems.map((item) => (
+            <article className="home-popular-card" key={item.id}>
+              <div className="home-popular-image">
+                <img src={item.image} alt={item.name} />
+                <span className="home-popular-badge">Popular</span>
+              </div>
+              <div className="home-popular-body">
+                <div className="home-popular-top">
+                  <h3>{item.name}</h3>
+                  <strong>৳{item.price}</strong>
+                </div>
+                <p className="home-popular-rating" aria-label={`${item.rating} out of 5 stars`}>
+                  {'★'.repeat(item.rating)}
+                  {'☆'.repeat(5 - item.rating)} <span>(0)</span>
+                </p>
+                <p className="home-popular-description">{item.description}</p>
+                <div className="home-popular-actions">
+                  <Link className="home-popular-view" to="/menu">View</Link>
+                  <Link className="home-popular-add" to="/menu">+ Add</Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="home-popular-more">
+          <Link className="home-button home-button-primary" to="/menu">
+            Explore Full Menu <span aria-hidden="true">→</span>
+          </Link>
         </div>
       </section>
     </main>

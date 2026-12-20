@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, ShoppingCart, X } from 'lucide-react';
-import logo from '../assets/images/FoodieGo_logo.png';
+import logo from '../assets/images/FoodieGo_logo_v2.png';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import '../css-folder/Navbar.css';
