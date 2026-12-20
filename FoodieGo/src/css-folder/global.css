@@ -2,20 +2,27 @@
    global.css  -  shared design tokens and building blocks for the WHOLE site.
    Colours, buttons, forms, cards, badges, alerts, tables, dialogs.
    Page-specific styles live in the other files of this folder.
+   Pinkish premium theme (Foodpanda-style pink + white).
+   NOTE: variable names (--orange etc.) are kept on purpose, so every
+   page CSS that already uses them turns pink automatically.
    ===================================================================== */
 
 :root {
-  /* FoodieGo brand colours (orange identity kept from the original design) */
-  --orange: #f47b20;
-  --orange-dark: #e0640d; /* hover colour and text-on-white: a bit darker = easier to read */
-  --orange-soft: #fff3e7;
-  --yellow: #ffb82e;
+  /* FoodieGo brand colours (pink identity) */
+  --orange: #e75480;
+  --orange-dark: #c2185b; /* hover colour and text-on-white */
+  --orange-soft: #fdf2f5;
+  --yellow: #f2a7bb;
 
-  --ink: #172033; /* main text */
+  --pink: #d6336c;
+  --pink-dark: #a61e4d;
+  --pink-soft: #fdf2f5;
+
+  --ink: #111111; /* main text */
   --muted: #687386; /* secondary text */
-  --bg: #fffaf4; /* page background */
+  --bg: #ffffff; /* page background */
   --surface: #ffffff; /* cards */
-  --border: #f0e2d0;
+  --border: #ebebeb;
 
   --success: #187a43;
   --success-soft: #e6f6ed;
@@ -69,7 +76,7 @@ a {
 
 /* Keyboard users get a clear focus ring */
 :focus-visible {
-  outline: 3px solid rgba(244, 123, 32, 0.55);
+  outline: 3px solid rgba(231, 84, 128, 0.4);
   outline-offset: 2px;
 }
 
@@ -115,7 +122,7 @@ a {
   gap: 0.45rem;
   padding: 0.7rem 1.2rem;
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: 10px;
   font: inherit;
   font-weight: 700;
   font-size: 0.95rem;
@@ -135,12 +142,13 @@ a {
 }
 
 .btn-primary {
-  background: var(--orange-dark);
+  background: #d6336c;
+  box-shadow: 0 6px 16px rgba(214, 51, 108, 0.16);
   color: #fff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #c9560a;
+  background: var(--pink-dark);
 }
 
 .btn-outline {
@@ -160,8 +168,9 @@ a {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: #fff;
-  border-color: var(--orange);
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #fff;
 }
 
 .btn-danger {
@@ -216,7 +225,7 @@ a {
 .textarea {
   width: 100%;
   padding: 0.7rem 0.9rem;
-  border: 1.5px solid #e6d6c1;
+  border: 1.5px solid #e9d5dc;
   border-radius: 10px;
   background: #fff;
   color: var(--ink);
@@ -227,7 +236,7 @@ a {
 .select:focus,
 .textarea:focus {
   border-color: var(--orange);
-  outline: 3px solid rgba(244, 123, 32, 0.2);
+  outline: 3px solid rgba(231, 84, 128, 0.14);
 }
 
 .textarea {
@@ -236,7 +245,7 @@ a {
 }
 
 .input[readonly] {
-  background: #f7f1e8;
+  background: #fdf2f6;
   color: var(--muted);
 }
 
@@ -306,7 +315,7 @@ a {
   width: 34px;
   height: 34px;
   margin: 0 auto 0.8rem;
-  border: 4px solid #f3dcc3;
+  border: 4px solid #f3d9e2;
   border-top-color: var(--orange);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -363,7 +372,7 @@ a {
   color: var(--danger);
 }
 
-/* ---------- Tables (wide tables scroll sideways on phones instead of breaking the page) ---------- */
+/* ---------- Tables ---------- */
 .table-wrap {
   overflow-x: auto;
   background: #fff;
@@ -382,11 +391,11 @@ a {
   padding: 0.75rem 0.9rem;
   text-align: left;
   vertical-align: middle;
-  border-bottom: 1px solid #f3e8d9;
+  border-bottom: 1px solid #f3e6eb;
 }
 
 .table th {
-  background: #fff7ee;
+  background: #fdf2f5;
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -403,7 +412,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Modal dialog (delete confirmation, food form) ---------- */
+/* ---------- Modal dialog ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;

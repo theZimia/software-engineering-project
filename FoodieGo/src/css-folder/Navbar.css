@@ -1,12 +1,20 @@
-/* Navbar.css - the header shown on EVERY page (same look as the original Home header). */
+/* Navbar.css - the header shown on EVERY page (pinkish premium theme). */
+
+:root {
+  --pink: #d6336c;
+  --pink-dark: #a61e4d;
+  --pink-light: #fdf2f5;
+  --pink-border: #ebebeb;
+}
 
 .site-header-wrap {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(255, 250, 244, 0.96);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  border-bottom: 1px solid var(--pink-border);
 }
 
 .site-header {
@@ -45,7 +53,7 @@
 .site-nav a:not(.btn):hover,
 .site-nav a.active,
 .site-link-button:hover {
-  color: var(--orange-dark);
+  color: var(--pink);
 }
 
 .site-link-button {
@@ -76,7 +84,7 @@
 }
 
 .site-cart:hover {
-  color: var(--orange-dark);
+  color: var(--pink);
 }
 
 .site-cart-count {
@@ -89,7 +97,7 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: var(--orange-dark);
+  background: #d6336c;
   color: #fff;
   font-size: 0.7rem;
   font-weight: 800;
@@ -136,9 +144,10 @@
     left: 0;
     right: 0;
     padding: 1.25rem;
-    background: var(--bg);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 14px 24px rgba(23, 32, 51, 0.12);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--pink-border);
+    box-shadow: 0 14px 24px rgba(184, 14, 88, 0.14);
   }
 
   .site-nav.site-nav-open a:not(.btn),
@@ -152,3 +161,4 @@
     max-width: 115px;
   }
 }
+
