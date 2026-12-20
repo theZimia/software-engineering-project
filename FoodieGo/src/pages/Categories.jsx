@@ -1,71 +1,159 @@
-// pages/Categories.jsx
-// Shows every category as a big photo card. Clicking one opens the menu filtered
-// to that category (/menu?category=<id>). Categories come from the API (MySQL).
+import { useMemo, useState } from "react";
+import "../css-folder/Categories.css";
 
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { EmptyState, ErrorMessage, Loading } from '../components/StatusMessage.jsx';
-import { useApi } from '../hooks/useApi.js';
-import { categoryImageUrl, menuApi } from '../services/api.js';
-import '../css-folder/Categories.css';
+// Images live in frontend src/assets (Category_img folder).
+// The database only stores the image file name / path, for example
+// "breakfast/paratha-egg.jpg", and getImage() resolves it from assets.
+const images = import.meta.glob(
+  "../assets/Category_img/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  },
+);
+
+const getImage = (path) => {
+  if (!path) return "";
+  return (
+    images[`../assets/Category_img/${path}`] ||
+    images[`../assets/${path}`] ||
+    path
+  );
+};
+
+// Sample data. Later this will come from the MySQL database through the API:
+// categories table -> CATEGORIES, food_items table -> FOOD_ITEMS.
+const CATEGORIES = [
+  {
+    id: "breakfast",
+    name: "BreakFast",
+    description: "Morning items to start the day",
+    image: "breakfast/breakfast.jpg",
+  },
+  {
+    id: "lunch",
+    name: "Lunch",
+    description: "Rice, curry and full meals",
+    image: "lunch/lunch.jpg",
+  },
+  {
+    id: "desserts",
+    name: "Desserts",
+    description: "Sweet items after the meal",
+    image: "desserts/desserts.jpg",
+  },
+  {
+    id: "snacks",
+    name: "Snacks",
+    description: "Light items for any time",
+    image: "snacks/snacks.jpg",
+  },
+];
+
+const FOOD_ITEMS = [
+  // BreakFast
+  { id: 1, categoryId: "breakfast", name: "Paratha & Egg", description: "Paratha with fried egg", price: 60, image: "breakfast/paratha-egg.jpg", available: true },
+  { id: 2, categoryId: "breakfast", name: "Khichuri", description: "Hot khichuri with egg", price: 80, image: "breakfast/khichuri.jpg", available: true },
+  { id: 3, categoryId: "breakfast", name: "Tea", description: "Milk tea", price: 20, image: "breakfast/tea.jpg", available: true },
+
+  // Lunch
+  { id: 4, categoryId: "lunch", name: "Chicken Biryani", description: "Chicken biryani with salad", price: 180, image: "lunch/chicken-biryani.jpg", available: true },
+  { id: 5, categoryId: "lunch", name: "Rice & Chicken Curry", description: "Steamed rice with chicken curry", price: 150, image: "lunch/rice-chicken.jpg", available: true },
+  { id: 6, categoryId: "lunch", name: "Chicken Burger", description: "Crispy chicken burger", price: 180, image: "lunch/chicken_burger.jpg", available: true },
+
+  // Desserts
+  { id: 7, categoryId: "desserts", name: "Chocolate Cake", description: "Delicious chocolate cake", price: 120, image: "desserts/chocolate_cake.jpg", available: true },
+  { id: 8, categoryId: "desserts", name: "Chocolate Milkshake", description: "Creamy chocolate shake", price: 180, image: "desserts/milkshake.jpg", available: true },
+
+  // Snacks
+  { id: 9, categoryId: "snacks", name: "French Fries", description: "Crispy potato fries", price: 100, image: "snacks/fries.jpg", available: true },
+  { id: 10, categoryId: "snacks", name: "Club Sandwich", description: "Chicken club sandwich", price: 200, image: "snacks/club_sandwich.jpg", available: true },
+  { id: 11, categoryId: "snacks", name: "Cold Coffee", description: "Chilled coffee", price: 150, image: "snacks/cold_coffee.jpg", available: true },
+];
 
 export default function Categories() {
-  const { data, loading, error, reload } = useApi(() => menuApi.getCategories(), []);
-  // Hide categories that have no available food yet.
-  const categories = (data?.categories ?? []).filter((category) => category.foodCount > 0);
+  const [selectedCategory, setSelectedCategory] = useState("breakfast");
+
+  const selected = CATEGORIES.find((c) => c.id === selectedCategory);
+
+  const visibleItems = useMemo(
+    () => FOOD_ITEMS.filter((item) => item.categoryId === selectedCategory),
+    [selectedCategory],
+  );
 
   return (
     <main className="categories-page">
-      <section className="categories-hero">
-        <span className="categories-eyebrow">DISCOVER YOUR FAVORITES</span>
-        <h1>
-          Explore Our <span>Categories</span>
-        </h1>
-        <p>From a fresh morning breakfast to delicious evening snacks, find something perfect for every craving.</p>
-      </section>
+      {/* Section 1: category cards */}
+      <section className="category-section">
+        <h1 className="categories-title">Categories</h1>
+        <p className="categories-subtitle">
+          Choose a category to see its items below.
+        </p>
 
-      <section className="categories-container">
-        {loading && <Loading text="Loading categories..." />}
-        {error && <ErrorMessage message={error} onRetry={reload} />}
-        {!loading && !error && categories.length === 0 && (
-          <EmptyState title="No categories yet">
-            <p>The menu is being prepared. Please check back soon.</p>
-          </EmptyState>
-        )}
-
-        <div className="categories-grid">
-          {categories.map((category, index) => {
-            const image = categoryImageUrl(category.image);
-            return (
-              <Link to={`/menu?category=${category.id}`} className="category-item" key={category.id}>
-                <div className="category-item-image">
-                  {image ? (
-                    <img src={image} alt={category.name} loading="lazy" />
-                  ) : (
-                    <div className="category-image-placeholder">🍽️</div>
-                  )}
-                  <span className="category-number">{String(index + 1).padStart(2, '0')}</span>
-                  <div className="category-overlay"></div>
-                </div>
-
-                <div className="category-item-content">
-                  <div>
-                    <h2>{category.name}</h2>
-                    <p>{category.description}</p>
-                  </div>
-                  <span className="category-arrow">
-                    <ArrowRight size={20} />
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
+        <div className="category-grid">
+          {CATEGORIES.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              className={
+                category.id === selectedCategory
+                  ? "category-card active"
+                  : "category-card"
+              }
+              onClick={() => setSelectedCategory(category.id)}
+            >
+              <img
+                className="category-card-image"
+                src={getImage(category.image)}
+                alt={category.name}
+              />
+              <span className="category-card-name">{category.name}</span>
+              <span className="category-card-description">
+                {category.description}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
-      <section className="categories-bottom">
-        <h2>Good food starts with a good choice.</h2>
-        <p>Discover, choose and enjoy your favorite meals with FoodieGo.</p>
+      {/* Section 2: items of the selected category */}
+      <section className="category-items-section">
+        <h2 className="category-items-title">{selected?.name} Items</h2>
+
+        {visibleItems.length === 0 ? (
+          <p className="category-items-empty">
+            No items in this category yet.
+          </p>
+        ) : (
+          <div className="food-grid">
+            {visibleItems.map((item) => (
+              <article key={item.id} className="food-card">
+                <img
+                  className="food-card-image"
+                  src={getImage(item.image)}
+                  alt={item.name}
+                />
+                <div className="food-card-body">
+                  <h3 className="food-card-name">{item.name}</h3>
+                  <p className="food-card-description">{item.description}</p>
+                  <div className="food-card-footer">
+                    <span className="food-card-price">Tk {item.price}</span>
+                    <span
+                      className={
+                        item.available
+                          ? "food-card-status available"
+                          : "food-card-status unavailable"
+                      }
+                    >
+                      {item.available ? "Available" : "Unavailable"}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );
