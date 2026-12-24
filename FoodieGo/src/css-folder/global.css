@@ -5,9 +5,14 @@
    Pinkish premium theme (Foodpanda-style pink + white).
    NOTE: variable names (--orange etc.) are kept on purpose, so every
    page CSS that already uses them turns pink automatically.
+   White mode is the default. Dark mode only changes the variable values
+   below (ThemeContext sets data-theme="dark" on <html>), so the layout
+   and class names stay exactly the same in both modes.
    ===================================================================== */
 
 :root {
+  color-scheme: light;
+
   /* FoodieGo brand colours (pink identity) */
   --orange: #e75480;
   --orange-dark: #c2185b; /* hover colour and text-on-white */
@@ -24,6 +29,20 @@
   --surface: #ffffff; /* cards */
   --border: #ebebeb;
 
+  /* Shared component surfaces (kept as variables so dark mode converts) */
+  --surface-soft: #fdf2f6; /* readonly inputs and other soft fills */
+  --input-bg: #ffffff;
+  --input-border: #e9d5dc;
+  --badge-bg: #eeeeee;
+  --badge-text: #444444;
+  --table-head-bg: #fdf2f5;
+  --table-border: #f3e6eb;
+  --spinner-track: #f3d9e2;
+  --alert-error-border: #f4c2c2;
+  --alert-success-border: #b9e3c9;
+  --alert-info-border: #c5d7f7;
+  --alert-warning-border: #f3dd9a;
+
   --success: #187a43;
   --success-soft: #e6f6ed;
   --danger: #c93434;
@@ -38,6 +57,52 @@
   --shadow-md: 0 12px 32px rgba(23, 32, 51, 0.1);
 
   --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Dark mode: same variables, dark values. Pink stays the brand colour,
+   just lightened where it is used as text so it stays readable on dark. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --orange: #f06a9a;
+  --orange-dark: #f48fb1; /* link / accent text on dark */
+  --orange-soft: #2a1620;
+  --yellow: #f2a7bb;
+
+  --pink: #ec407a;
+  --pink-dark: #d81b60; /* button hover, white text on top */
+  --pink-soft: #2a1620;
+
+  --ink: #f5f5f7;
+  --muted: #a8b0bf;
+  --bg: #121216;
+  --surface: #1c1c22;
+  --border: #34343f;
+
+  --surface-soft: #26262e;
+  --input-bg: #1c1c22;
+  --input-border: #454552;
+  --badge-bg: #2c2c35;
+  --badge-text: #d7dae0;
+  --table-head-bg: #26262e;
+  --table-border: #2e2e38;
+  --spinner-track: #3a2a33;
+  --alert-error-border: #5c2b31;
+  --alert-success-border: #26513a;
+  --alert-info-border: #2c4470;
+  --alert-warning-border: #5c4a1e;
+
+  --success: #5cc98a;
+  --success-soft: #14291e;
+  --danger: #ff7b7b;
+  --danger-soft: #33191d;
+  --warning: #ffca6a;
+  --warning-soft: #33270f;
+  --info: #82b4ff;
+  --info-soft: #16263f;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 *,
@@ -57,6 +122,7 @@ body {
   font-family: var(--font);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 img {
@@ -152,7 +218,7 @@ a {
 }
 
 .btn-outline {
-  background: #fff;
+  background: var(--surface);
   color: var(--orange-dark);
   border-color: var(--orange);
 }
@@ -179,6 +245,14 @@ a {
 }
 
 .btn-danger:hover:not(:disabled) {
+  background: #a82424;
+}
+
+:root[data-theme='dark'] .btn-danger {
+  background: #c93434;
+}
+
+:root[data-theme='dark'] .btn-danger:hover:not(:disabled) {
   background: #a82424;
 }
 
@@ -225,11 +299,17 @@ a {
 .textarea {
   width: 100%;
   padding: 0.7rem 0.9rem;
-  border: 1.5px solid #e9d5dc;
+  border: 1.5px solid var(--input-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--input-bg);
   color: var(--ink);
   font: inherit;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
 }
 
 .input:focus,
@@ -245,7 +325,7 @@ a {
 }
 
 .input[readonly] {
-  background: #fdf2f6;
+  background: var(--surface-soft);
   color: var(--muted);
 }
 
@@ -273,25 +353,25 @@ a {
 .alert-error {
   background: var(--danger-soft);
   color: var(--danger);
-  border-color: #f4c2c2;
+  border-color: var(--alert-error-border);
 }
 
 .alert-success {
   background: var(--success-soft);
   color: var(--success);
-  border-color: #b9e3c9;
+  border-color: var(--alert-success-border);
 }
 
 .alert-info {
   background: var(--info-soft);
   color: var(--info);
-  border-color: #c5d7f7;
+  border-color: var(--alert-info-border);
 }
 
 .alert-warning {
   background: var(--warning-soft);
   color: var(--warning);
-  border-color: #f3dd9a;
+  border-color: var(--alert-warning-border);
 }
 
 .state-box {
@@ -315,7 +395,7 @@ a {
   width: 34px;
   height: 34px;
   margin: 0 auto 0.8rem;
-  border: 4px solid #f3d9e2;
+  border: 4px solid var(--spinner-track);
   border-top-color: var(--orange);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -341,8 +421,8 @@ a {
   font-size: 0.78rem;
   font-weight: 700;
   white-space: nowrap;
-  background: #eee;
-  color: #444;
+  background: var(--badge-bg);
+  color: var(--badge-text);
 }
 
 .badge-pending,
@@ -375,7 +455,7 @@ a {
 /* ---------- Tables ---------- */
 .table-wrap {
   overflow-x: auto;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -391,11 +471,11 @@ a {
   padding: 0.75rem 0.9rem;
   text-align: left;
   vertical-align: middle;
-  border-bottom: 1px solid #f3e6eb;
+  border-bottom: 1px solid var(--table-border);
 }
 
 .table th {
-  background: #fdf2f5;
+  background: var(--table-head-bg);
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -426,7 +506,8 @@ a {
 }
 
 .modal {
-  background: #fff;
+  background: var(--surface);
+  color: var(--ink);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
   width: 100%;
@@ -448,6 +529,13 @@ a {
   gap: 0.6rem;
   margin-top: 1.25rem;
   flex-wrap: wrap;
+}
+
+/* ---------- Footer in dark mode ---------- */
+:root[data-theme='dark'] footer {
+  background: var(--surface);
+  color: var(--ink);
+  border-top: 1px solid var(--border);
 }
 
 /* ---------- Anything with this class disappears when printing ---------- */

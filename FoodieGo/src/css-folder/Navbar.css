@@ -76,6 +76,26 @@
   gap: 1rem;
 }
 
+.site-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.site-theme-toggle:hover {
+  border-color: var(--pink);
+  color: var(--pink);
+}
+
 .site-cart {
   position: relative;
   display: inline-flex;
@@ -120,6 +140,23 @@
   height: 26px;
 }
 
+/* Dark mode header. White mode above stays exactly as before. */
+:root[data-theme='dark'] {
+  --pink-light: #2a1620;
+  --pink-border: #3a2a33;
+}
+
+:root[data-theme='dark'] .site-header-wrap {
+  background: rgba(18, 18, 22, 0.82);
+}
+
+:root[data-theme='dark'] .site-brand img {
+  /* Keep the original logo size and Navbar height. This turns the logo's
+     white background dark while keeping the red/pink parts red/pink. */
+  filter: invert(1) hue-rotate(180deg);
+  border-radius: 10px;
+}
+
 /* On phones and small tablets the links fold into a drop-down menu */
 @media (max-width: 860px) {
   .site-header {
@@ -150,6 +187,11 @@
     box-shadow: 0 14px 24px rgba(184, 14, 88, 0.14);
   }
 
+  :root[data-theme='dark'] .site-nav.site-nav-open {
+    background: rgba(24, 24, 30, 0.96);
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35);
+  }
+
   .site-nav.site-nav-open a:not(.btn),
   .site-nav.site-nav-open .site-link-button {
     font-size: 1.05rem;
@@ -160,5 +202,8 @@
   .site-brand img {
     max-width: 115px;
   }
-}
 
+  .site-actions {
+    gap: 0.65rem;
+  }
+}
