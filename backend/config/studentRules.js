@@ -2,19 +2,14 @@
 // ------------------------------------------------------------------
 // THE ONE PLACE to change how student IDs and passwords are validated.
 //
-// IMPORTANT: this is *demonstration-level* validation. We do not have access
-// to the university's student database, e-mail verification or OTP service,
-// so the system only checks that the ID LOOKS like a student ID. The generated
-// e-mail address is NOT proof that the person is really enrolled.
-//
-// If the university uses a different ID format, edit STUDENT_ID_PATTERN below
-// (and the message). The React registration form reads these rules from the API
-// (GET /api/auth/student-rules), so the frontend updates automatically.
+// Only Boss's batch can register/login: student IDs 241400001 to 241400060.
+// Login username is the university email, password is the student ID.
+// Three admins: IDs ending 33, 46 and 55, admin password is 'admin'.
 // ------------------------------------------------------------------
 
-// Example of a valid ID: 241400055  (exactly nine digits)
-export const STUDENT_ID_PATTERN = /^\d{9}$/;
-export const STUDENT_ID_MESSAGE = 'Student ID must be exactly 9 digits (example: 241400055).';
+// Example of a valid ID: 241400055  (batch serial 001 to 060 only)
+export const STUDENT_ID_PATTERN = /^241400(00[1-9]|0[1-5][0-9]|060)$/;
+export const STUDENT_ID_MESSAGE = 'Only student IDs 241400001 to 241400060 can register.';
 
 // The e-mail is generated automatically: <studentId>@<domain>
 export const UNIVERSITY_EMAIL_DOMAIN = 'easternuni.edu.bd';
@@ -26,6 +21,13 @@ export const PASSWORD_MIN_LENGTH = 8;
 // bcrypt silently ignores everything after 72 bytes, so longer passwords are refused.
 export const PASSWORD_MAX_LENGTH = 72;
 
+// The three admin student IDs.
+export const ADMIN_STUDENT_IDS = ['241400033', '241400046', '241400055'];
+
 export function buildUniversityEmail(studentId) {
   return `${studentId}@${UNIVERSITY_EMAIL_DOMAIN}`;
+}
+
+export function isValidStudentId(studentId) {
+  return STUDENT_ID_PATTERN.test(studentId || '');
 }
