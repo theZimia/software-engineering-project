@@ -3,14 +3,36 @@
 // Category cards are loaded from the database through the API, so they always
 // match the real menu.
 
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { menuApi } from '../services/api.js';
 import '../css-folder/Home.css';
 
+// The four category card images live in src/assets/Category_img.
+// Find each one by file name, whichever sub-folder it is in.
+const categoryImages = import.meta.glob(
+  '../assets/Category_img/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true, query: '?url', import: 'default' },
+);
+
+const getCategoryImage = (fileName) => {
+  const key = Object.keys(categoryImages).find((path) => path.endsWith(`/${fileName}`));
+  return key ? categoryImages[key] : '';
+};
+
 // A small emoji for each category name (new categories fall back to a plate).
 const CATEGORY_ICONS = { Breakfast: '🥞', Lunch: '🍛', Snacks: '🍟', Desserts: '🍰', Drinks: '🥤' };
+
+// Hero slideshow: the four category images slide on the right-hand side,
+// changing every 10 seconds.
+const heroSlides = [
+  { name: 'Breakfast', image: getCategoryImage('breakfast-card.jpg') },
+  { name: 'Lunch', image: getCategoryImage('lunch-card.jpg') },
+  { name: 'Snacks', image: getCategoryImage('snacks-card.jpg') },
+  { name: 'Desserts', image: getCategoryImage('dessert-card.jpg') },
+];
 
 // "How ordering works" - the real FoodieGo flow (receipt + cashier, no online payment).
 const steps = [
@@ -49,6 +71,19 @@ export default function Home() {
   const { data } = useApi(() => menuApi.getCategories(), []);
   const categories = (data?.categories ?? []).filter((category) => category.foodCount > 0);
 
+  // Hero slideshow: move to the next category image every 10 seconds.
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIndex((current) => (current + 1) % heroSlides.length);
+    }, 10000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const currentSlide = heroSlides[slideIndex];
+
   return (
     <main className="home-page">
       <section className="home-hero">
@@ -82,7 +117,12 @@ export default function Home() {
         <div className="home-hero-art" aria-label="Delicious food from the canteen">
           <div className="home-art-glow" />
           <div className="home-food-bowl">
-            <img src="/category-images/desserts.jpg" alt="Delicious desserts" className="home-food-image" />
+            <img
+              key={currentSlide.name}
+              src={currentSlide.image}
+              alt={`Delicious ${currentSlide.name.toLowerCase()}`}
+              className="home-food-image home-food-slide"
+            />
           </div>
           <div className="home-floating-card home-rating-card">
             <span className="home-card-icon">৳</span>
