@@ -5,7 +5,7 @@
 //   <Route path="/menu" element={<Menu />} />   = "when the URL is /menu, show the Menu page"
 //   ProtectedRoute = pages that need a login (and adminOnly = need the admin role)
 //
-// The two Providers make the login state (AuthContext) and the shopping cart
+// The Providers make the theme, login state (AuthContext) and shopping cart
 // (CartContext) available to every component below them.
 
 import { useEffect } from 'react';
@@ -15,6 +15,7 @@ import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import Cart from './pages/Cart.jsx';
 import Categories from './pages/Categories.jsx';
 import Checkout from './pages/Checkout.jsx';
@@ -51,43 +52,45 @@ function Layout() {
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <Routes>
-            <Route element={<Layout />}>
-              {/* Public pages */}
-              <Route path="/" element={<Home />} />
-              <Route path="/menu" element={<Menu />} />
-              <Route path="/categories" element={<Categories />} />
-              <Route path="/pages" element={<Navigate to="/categories" replace />} /> {/* old URL */}
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
+      <ThemeProvider>
+        <AuthProvider>
+          <CartProvider>
+            <Routes>
+              <Route element={<Layout />}>
+                {/* Public pages */}
+                <Route path="/" element={<Home />} />
+                <Route path="/menu" element={<Menu />} />
+                <Route path="/categories" element={<Categories />} />
+                <Route path="/pages" element={<Navigate to="/categories" replace />} /> {/* old URL */}
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
 
-              {/* Pages that need a student (or admin) login */}
-              <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
-              <Route path="/my-orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
-              <Route path="/receipt/:orderNumber" element={<ProtectedRoute><OrderReceipt /></ProtectedRoute>} />
+                {/* Pages that need a student (or admin) login */}
+                <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                <Route path="/my-orders" element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+                <Route path="/receipt/:orderNumber" element={<ProtectedRoute><OrderReceipt /></ProtectedRoute>} />
 
-              {/* Admin area: AdminLayout shows its tabs, and the child route fills its <Outlet /> */}
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute adminOnly>
-                    <AdminLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route index element={<AdminDashboard />} />
-                <Route path="foods" element={<AdminFoods />} />
-                <Route path="orders" element={<AdminOrders />} />
+                {/* Admin area: AdminLayout shows its tabs, and the child route fills its <Outlet /> */}
+                <Route
+                  path="/admin"
+                  element={
+                    <ProtectedRoute adminOnly>
+                      <AdminLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route index element={<AdminDashboard />} />
+                  <Route path="foods" element={<AdminFoods />} />
+                  <Route path="orders" element={<AdminOrders />} />
+                </Route>
+
+                <Route path="*" element={<NotFound />} />
               </Route>
-
-              <Route path="*" element={<NotFound />} />
-            </Route>
-          </Routes>
-        </CartProvider>
-      </AuthProvider>
+            </Routes>
+          </CartProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

@@ -4,6 +4,7 @@
 
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
+import { BadgeCheck, KeyRound, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import '../css-folder/Login.css';
 
@@ -45,9 +46,13 @@ export default function Login() {
   }
 
   return (
-    <main className="login-page">
-      <div className="login-card">
-        <div className="login-header">
+    <main className="login-page login-iconic-page">
+      <div className="login-card login-iconic-card">
+        <div className="login-header login-iconic-header">
+          <span className="login-iconic-badge" aria-hidden="true">
+            <LogIn size={28} strokeWidth={2.2} />
+          </span>
+          <p className="login-iconic-eyebrow">Eastern University Canteen</p>
           <h1>Welcome Back!</h1>
           <p>Log in with your student ID to continue with FoodieGo.</p>
         </div>
@@ -62,22 +67,30 @@ export default function Login() {
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-group">
             <label htmlFor="studentId">Student ID</label>
-            <input
-              id="studentId"
-              className="input"
-              type="text"
-              inputMode="text"
-              autoComplete="username"
-              placeholder="e.g. 241400055"
-              value={studentId}
-              onChange={(event) => setStudentId(event.target.value)}
-              autoFocus
-            />
+            <div className="login-iconic-input-wrap">
+              <span className="login-iconic-input-icon" aria-hidden="true">
+                <BadgeCheck size={19} strokeWidth={2.2} />
+              </span>
+              <input
+                id="studentId"
+                className="input"
+                type="text"
+                inputMode="text"
+                autoComplete="username"
+                placeholder="Enter your ID"
+                value={studentId}
+                onChange={(event) => setStudentId(event.target.value)}
+                autoFocus
+              />
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
-            <div className="password-wrapper">
+            <div className="password-wrapper login-iconic-input-wrap">
+              <span className="login-iconic-input-icon" aria-hidden="true">
+                <KeyRound size={19} strokeWidth={2.2} />
+              </span>
               <input
                 id="password"
                 className="input"
@@ -93,7 +106,7 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+          <button type="submit" className="btn btn-primary btn-block login-iconic-submit" disabled={submitting}>
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>

@@ -31,7 +31,7 @@
 
 .login-header h1 {
   font-size: 1.9rem;
-  color: #192235;
+  color: var(--ink);
   margin-bottom: 0.4rem;
   text-align: center;
 }
@@ -69,7 +69,8 @@
   padding: 0.7rem 0.9rem;
   border: 1.5px dashed #eec9d6;
   border-radius: 10px;
-  background: #fdf2f5;
+  background: var(--orange-soft);
+  color: var(--ink);
   font-size: 0.92rem;
   word-break: break-all;
 }
@@ -91,8 +92,379 @@
   color: #d6336c;
 }
 
+/* Dark mode: same card and layout, only the colours change. */
+:root[data-theme='dark'] .login-page {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(214, 51, 108, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 90% 90%, rgba(214, 51, 108, 0.12) 0%, transparent 40%),
+    var(--bg);
+}
+
+:root[data-theme='dark'] .login-card {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme='dark'] .toggle-password,
+:root[data-theme='dark'] .signup-text a {
+  color: #f06a9b;
+}
+
+:root[data-theme='dark'] .email-preview {
+  border-color: #4a2b3a;
+}
+
 @media (max-width: 600px) {
   .login-card {
     padding: 1.75rem 1.25rem;
+  }
+}
+
+/* =========================================================
+   Register page only (iconic design)
+   Scoped with register-* classes so the Login page,
+   which shares this file, keeps its original look.
+   ========================================================= */
+
+.register-page {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(242, 167, 187, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(214, 51, 108, 0.22) 0%, transparent 42%),
+    var(--bg);
+}
+
+.register-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border-color: #f6d7e4;
+  box-shadow:
+    0 24px 60px rgba(214, 51, 108, 0.16),
+    0 8px 24px rgba(30, 40, 60, 0.08);
+}
+
+/* Pink gradient accent along the top of the card */
+.register-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #f2a7bb, #d6336c, #a61e4d);
+}
+
+.register-header {
+  text-align: center;
+}
+
+.register-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f06a9b, #d6336c 55%, #a61e4d);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.35);
+}
+
+.register-eyebrow {
+  margin: 0 0 0.55rem;
+  color: #d6336c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.register-header h1 {
+  letter-spacing: -0.02em;
+}
+
+/* Inputs with a left icon */
+.register-input-wrap {
+  position: relative;
+}
+
+.register-input-icon {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color 180ms ease;
+}
+
+.register-input-wrap .input {
+  padding-left: 2.9rem;
+  border-radius: 14px;
+}
+
+.register-input-wrap:focus-within .register-input-icon {
+  color: #d6336c;
+}
+
+.register-input-wrap .input:focus {
+  border-color: #d6336c;
+  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.14);
+  outline: none;
+}
+
+/* University email preview panel */
+.register-email-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+}
+
+.register-email-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #d6336c;
+}
+
+/* Create account button */
+.register-submit {
+  margin-top: 0.35rem;
+  padding-top: 0.95rem;
+  padding-bottom: 0.95rem;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e75480, #d6336c 55%, #a61e4d);
+  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.3);
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.register-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(214, 51, 108, 0.38);
+}
+
+.register-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.register-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Register page in dark mode */
+:root[data-theme='dark'] .register-page {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(214, 51, 108, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(214, 51, 108, 0.14) 0%, transparent 42%),
+    var(--bg);
+}
+
+:root[data-theme='dark'] .register-card {
+  border-color: #4a2b3a;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(240, 106, 155, 0.08),
+    0 12px 40px rgba(214, 51, 108, 0.14);
+}
+
+:root[data-theme='dark'] .register-eyebrow {
+  color: #f06a9b;
+}
+
+:root[data-theme='dark'] .register-input-wrap:focus-within .register-input-icon,
+:root[data-theme='dark'] .register-email-icon {
+  color: #f06a9b;
+}
+
+:root[data-theme='dark'] .register-input-wrap .input:focus {
+  border-color: #e75480;
+  box-shadow: 0 0 0 4px rgba(240, 106, 155, 0.18);
+}
+
+@media (max-width: 600px) {
+  .register-card {
+    border-radius: 22px;
+  }
+
+  .register-badge {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* =========================================================
+   Login page only (iconic design, matching Register)
+   Scoped with login-iconic-* classes so the Register
+   design above is not affected.
+   ========================================================= */
+
+.login-iconic-page {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(242, 167, 187, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(214, 51, 108, 0.22) 0%, transparent 42%),
+    var(--bg);
+}
+
+.login-iconic-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  border-color: #f6d7e4;
+  box-shadow:
+    0 24px 60px rgba(214, 51, 108, 0.16),
+    0 8px 24px rgba(30, 40, 60, 0.08);
+}
+
+/* Pink gradient accent along the top of the card */
+.login-iconic-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, #f2a7bb, #d6336c, #a61e4d);
+}
+
+.login-iconic-header {
+  text-align: center;
+}
+
+.login-iconic-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f06a9b, #d6336c 55%, #a61e4d);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.35);
+}
+
+.login-iconic-eyebrow {
+  margin: 0 0 0.55rem;
+  color: #d6336c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.login-iconic-header h1 {
+  letter-spacing: -0.02em;
+}
+
+/* Inputs with a left icon */
+.login-iconic-input-wrap {
+  position: relative;
+}
+
+.login-iconic-input-icon {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color 180ms ease;
+  z-index: 1;
+}
+
+.login-iconic-input-wrap .input {
+  padding-left: 2.9rem;
+  border-radius: 14px;
+}
+
+/* Password field: keep room on the right for the Show/Hide button */
+.login-iconic-input-wrap.password-wrapper .input {
+  padding-right: 4.2rem;
+}
+
+.login-iconic-input-wrap .toggle-password {
+  z-index: 1;
+}
+
+.login-iconic-input-wrap:focus-within .login-iconic-input-icon {
+  color: #d6336c;
+}
+
+.login-iconic-input-wrap .input:focus {
+  border-color: #d6336c;
+  box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.14);
+  outline: none;
+}
+
+/* Sign In button */
+.login-iconic-submit {
+  margin-top: 0.35rem;
+  padding-top: 0.95rem;
+  padding-bottom: 0.95rem;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e75480, #d6336c 55%, #a61e4d);
+  box-shadow: 0 14px 30px rgba(214, 51, 108, 0.3);
+  transition: transform 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.login-iconic-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px rgba(214, 51, 108, 0.38);
+}
+
+.login-iconic-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-iconic-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Login page in dark mode */
+:root[data-theme='dark'] .login-iconic-page {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(214, 51, 108, 0.24) 0%, transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(214, 51, 108, 0.14) 0%, transparent 42%),
+    var(--bg);
+}
+
+:root[data-theme='dark'] .login-iconic-card {
+  border-color: #4a2b3a;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(240, 106, 155, 0.08),
+    0 12px 40px rgba(214, 51, 108, 0.14);
+}
+
+:root[data-theme='dark'] .login-iconic-eyebrow {
+  color: #f06a9b;
+}
+
+:root[data-theme='dark'] .login-iconic-input-wrap:focus-within .login-iconic-input-icon {
+  color: #f06a9b;
+}
+
+:root[data-theme='dark'] .login-iconic-input-wrap .input:focus {
+  border-color: #e75480;
+  box-shadow: 0 0 0 4px rgba(240, 106, 155, 0.18);
+}
+
+@media (max-width: 600px) {
+  .login-iconic-card {
+    border-radius: 22px;
+  }
+
+  .login-iconic-badge {
+    width: 56px;
+    height: 56px;
   }
 }
