@@ -1,231 +1,161 @@
 // pages/Home.jsx
-// The landing page. The navbar and footer come from the shared layout (App.jsx).
-// Category cards are loaded from the database through the API, so they always
-// match the real menu.
+// The landing page. Navbar and footer come from the shared layout (App.jsx).
+// Sections: 1) hero with a rotating plate  2) moving dish strip
+//           3) categories  4) today's picks  5) how ordering works
+// All animation is in Home.css. This file only decides WHAT is shown.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import FoodCard from '../components/FoodCard.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { menuApi } from '../services/api.js';
+import { getCategoryImage } from '../utils/categoryImages.js';
+import '../css-folder/Menu.css'; // food card styles
 import '../css-folder/Home.css';
 
-// The four category card images live in src/assets/Category_img.
-// Find each one by file name, whichever sub-folder it is in.
-const categoryImages = import.meta.glob(
-  '../assets/Category_img/**/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
-  { eager: true, query: '?url', import: 'default' },
-);
-
-const getCategoryImage = (fileName) => {
-  const key = Object.keys(categoryImages).find((path) => path.endsWith(`/${fileName}`));
-  return key ? categoryImages[key] : '';
-};
-
-// A small emoji for each category name (new categories fall back to a plate).
-const CATEGORY_ICONS = { Breakfast: '🥞', Lunch: '🍛', Snacks: '🍟', Desserts: '🍰', Drinks: '🥤' };
-
-// Hero slideshow: the four category images slide on the right-hand side,
-// changing every 10 seconds.
-const heroSlides = [
-  { name: 'Breakfast', image: getCategoryImage('breakfast-card.jpg') },
-  { name: 'Lunch', image: getCategoryImage('lunch-card.jpg') },
-  { name: 'Snacks', image: getCategoryImage('snacks-card.jpg') },
-  { name: 'Desserts', image: getCategoryImage('desserts-card.jpg') },
+// Dishes shown on the big plate. The photos are served by the backend.
+const heroDishes = [
+  { name: 'খিচুড়ি', english: 'Khichuri', image: '/food-images/khichuri.jpg' },
+  { name: 'মুরগির থালি', english: 'Chicken thali', image: '/food-images/rice-chicken-curry.jpg' },
+  { name: 'পরোটা-অমলেট', english: 'Paratha and omelette', image: '/food-images/ruti-omelette-tea.jpg' },
+  { name: 'সমুচা-সিঙ্গারা', english: 'Samosa and singara', image: '/food-images/samosa-snacks.jpg' },
 ];
 
-// "How ordering works" - the real FoodieGo flow (receipt + cashier, no online payment).
+// Small photos that slide across the page.
+const stripDishes = [
+  ['পরোটা', 'paratha'], ['ডাল', 'dal'], ['আলু ভাজি', 'alu-bhaji'], ['ডিম ভাজি', 'fried-egg'],
+  ['চাওমিন', 'chowmein'], ['সুজির হালুয়া', 'suji-halwa'], ['পুডিং', 'caramel-pudding'], ['জুস', 'fresh-juice'],
+];
+
+// The real ordering flow (receipt + cashier, no online payment).
 const steps = [
-  {
-    icon: '1',
-    title: 'Choose your food',
-    description: 'Browse the canteen menu, search by name and add your favourites to the cart.',
-  },
-  {
-    icon: '2',
-    title: 'Get your receipt',
-    description: 'Confirm your order and a receipt with a unique number appears on your phone or computer.',
-  },
-  {
-    icon: '3',
-    title: 'Pay at the cashier',
-    description: 'Show or print the receipt. The cashier checks your order and collects the money.',
-  },
-];
-
-// Popular menu items shown on the home page.
-// TODO: replace this sample list with real items from the API when ready.
-const popularItems = [
-  { id: 1, name: 'Vegetable Pizza 8"', price: 200, rating: 4, image: '/category-images/lunch.jpg', description: 'Loaded with fresh vegetables and cheese.' },
-  { id: 2, name: 'Vegetable Pizza 10"', price: 250, rating: 4, image: '/category-images/lunch.jpg', description: 'Bigger size, same cheesy goodness.' },
-  { id: 3, name: 'Yummy Chicken & Cheesy Fries', price: 399, rating: 5, image: '/category-images/snacks.jpg', description: 'Crispy fries with chicken and cheese sauce.' },
-  { id: 4, name: 'Red Sauce Pasta', price: 230, rating: 4, image: '/category-images/lunch.jpg', description: 'Red Sauce Pasta very delicious and spicy.' },
-  { id: 5, name: 'Extra Sauce', price: 30, rating: 4, image: '/category-images/snacks.jpg', description: 'Add extra sauce to any item.' },
-  { id: 6, name: 'Chicken Sub Burger', price: 219, rating: 5, image: '/category-images/snacks.jpg', description: 'Crispy chicken with fresh bun and sauce.' },
-  { id: 7, name: 'Super Tower Nachos', price: 299, rating: 4, image: '/category-images/snacks.jpg', description: 'Loaded nachos with cheese and toppings.' },
-  { id: 8, name: 'Prawn Curry', price: 280, rating: 5, image: '/category-images/lunch.jpg', description: 'Rich and flavourful prawn curry.' },
+  { title: 'খাবার বেছে নাও', text: 'Browse the menu and add your favourites to the cart.' },
+  { title: 'Receipt নাও', text: 'Confirm the order to get a receipt with a unique number.' },
+  { title: 'Cashier এ pay করো', text: 'Show or print the receipt, pay and collect your food.' },
 ];
 
 export default function Home() {
-  const { user } = useAuth();
-  const { data } = useApi(() => menuApi.getCategories(), []);
-  const categories = (data?.categories ?? []).filter((category) => category.foodCount > 0);
+  // Load categories and foods from the database.
+  const { data: categoryData } = useApi(() => menuApi.getCategories(), []);
+  const { data: foodData, error } = useApi(() => menuApi.getFoods(), []);
+  const categories = (categoryData?.categories ?? []).filter((category) => category.foodCount > 0);
 
-  // Hero slideshow: move to the next category image every 10 seconds.
-  const [slideIndex, setSlideIndex] = useState(0);
+  // "Today's picks" = the first food of every category, at most 4.
+  const picks = categories
+    .map((category) => (foodData?.foods ?? []).find((food) => food.categoryId === category.id))
+    .filter(Boolean)
+    .slice(0, 4);
+
+  // Which dish is on the plate. It moves to the next one every 4 seconds.
+  const [active, setActive] = useState(0);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setSlideIndex((current) => (current + 1) % heroSlides.length);
-    }, 5000);
+    const timer = setTimeout(() => setActive((current) => (current + 1) % heroDishes.length), 4000);
+    return () => clearTimeout(timer); // a click restarts the 4 seconds
+  }, [active]);
 
-    return () => clearInterval(timer);
-  }, []);
-
-  const currentSlide = heroSlides[slideIndex];
+  const dish = heroDishes[active];
 
   return (
     <main className="home-page">
-      <section className="home-hero">
-        <div className="home-hero-content">
-          <p className="home-eyebrow">Good food. Good mood.</p>
-          <h1>
-            Your next
-            <span> favorite meal</span>
-            is just a click away.
-          </h1>
-          <p className="home-hero-copy">
-            Pick your food from the Eastern University canteen, get a receipt on your phone or computer, and pay at the
-            cashier. Ordering has never been this easy.
+      <section className="hero">
+        <div className="hero-text">
+          <h1>আজ কী খাবে?</h1>
+          <p className="hero-lead">
+            দেশি স্বাদের খাবার, Eastern University canteen থেকে। Order করো ফোনে, receipt নাও, আর cashier এ pay করো।
           </p>
-          <div className="home-actions">
-            <Link className="home-button home-button-primary" to="/menu">
-              Order Now <span aria-hidden="true">→</span>
+          <div className="hero-actions">
+            <Link className="btn btn-primary hero-button" to="/menu">
+              Order now
             </Link>
-            {user ? (
-              <Link className="home-button home-button-secondary" to={user.role === 'admin' ? '/admin' : '/my-orders'}>
-                {user.role === 'admin' ? 'Open admin panel' : 'My orders'}
-              </Link>
-            ) : (
-              <Link className="home-button home-button-secondary" to="/register">
-                Create an account
-              </Link>
-            )}
+            <Link className="btn btn-outline hero-button" to="/categories">
+              See categories
+            </Link>
           </div>
         </div>
 
-        <div className="home-hero-art" aria-label="Delicious food from the canteen">
-          <div className="home-art-glow" />
-          <div className="home-food-bowl">
-            <img
-              key={currentSlide.name}
-              src={currentSlide.image}
-              alt={`Delicious ${currentSlide.name.toLowerCase()}`}
-              className="home-food-image home-food-slide"
-            />
+        <div className="hero-stage">
+          {/* key={active} makes React draw a new <img>, so the spin animation plays again */}
+          <div className="hero-plate">
+            <img key={active} src={dish.image} alt={dish.english} />
           </div>
-          <div className="home-floating-card home-rating-card">
-            <span className="home-card-icon">৳</span>
-            <span>
-              <strong>Pay at cashier</strong>
-              <small>No online payment</small>
-            </span>
-          </div>
-          <div className="home-floating-card home-delivery-card">
-            <span className="home-card-icon">🧾</span>
-            <span>
-              <strong>Print receipt</strong>
-              <small>or show it on your phone</small>
-            </span>
+          <p className="hero-dish-name" key={dish.name}>
+            {dish.name}
+          </p>
+          <div className="hero-thumbs">
+            {heroDishes.map((item, index) => (
+              <button
+                type="button"
+                key={item.english}
+                className={index === active ? 'active' : ''}
+                onClick={() => setActive(index)}
+                aria-label={`Show ${item.english}`}
+                aria-pressed={index === active}
+              >
+                <img src={item.image} alt="" />
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      {categories.length > 0 && (
-        <section className="home-section home-category-section">
-          <div className="home-section-heading">
-            <div>
-              <p className="home-eyebrow">What are you craving?</p>
-              <h2>Browse by category</h2>
-            </div>
-            <Link className="home-text-link" to="/menu">
-              View all <span aria-hidden="true">→</span>
-            </Link>
-          </div>
+      {/* The list is written twice so the sliding loop has no gap. */}
+      <div className="dish-strip" aria-hidden="true">
+        <div className="dish-track">
+          {[...stripDishes, ...stripDishes].map(([name, file], index) => (
+            <span className="dish-pill" key={index}>
+              <img src={`/food-images/${file}.jpg`} alt="" />
+              {name}
+            </span>
+          ))}
+        </div>
+      </div>
 
-          <div className="home-category-grid">
+      {error && <p className="home-section home-error">{error}</p>}
+
+      {categories.length > 0 && (
+        <section className="home-section">
+          <h2>কী খেতে মন চাইছে?</h2>
+          <div className="home-categories">
             {categories.map((category) => (
-              <Link className="home-category-card" to={`/menu?category=${category.id}`} key={category.id}>
-                <span className="home-category-icon">{CATEGORY_ICONS[category.name] || '🍽️'}</span>
-                <strong>{category.name}</strong>
-                <small>
-                  {category.foodCount} {category.foodCount === 1 ? 'item' : 'items'}
-                </small>
+              <Link className="home-category" to={`/menu?category=${category.id}`} key={category.id}>
+                <img src={getCategoryImage(category.image)} alt="" />
+                <span>
+                  <strong>{category.name}</strong>
+                  <small>
+                    {category.foodCount} {category.foodCount === 1 ? 'item' : 'items'}
+                  </small>
+                </span>
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      <section className="home-section home-benefits-section">
-        <div className="home-section-heading home-benefits-heading">
-          <div>
-            <p className="home-eyebrow">How it works</p>
-            <h2>From menu to meal in three steps</h2>
+      {picks.length > 0 && (
+        <section className="home-section">
+          <div className="home-heading">
+            <h2>আজকের পছন্দ</h2>
+            <Link to="/menu">View full menu</Link>
           </div>
-          <p>A simple way for students to order, without waiting in a long line.</p>
-        </div>
-        <div className="home-benefits-grid">
+          <div className="food-grid">
+            {picks.map((food) => (
+              <FoodCard key={food.id} food={food} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="home-section">
+        <h2>Order করবে যেভাবে</h2>
+        <ol className="home-steps">
           {steps.map((step) => (
-            <article className="home-benefit" key={step.title}>
-              <span className="home-benefit-icon" aria-hidden="true">
-                {step.icon}
-              </span>
+            <li key={step.title}>
               <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </article>
+              <p>{step.text}</p>
+            </li>
           ))}
-        </div>
-      </section>
-
-      <section className="home-section home-popular-section">
-        <div className="home-popular-heading">
-          <p className="home-popular-eyebrow">Crowd Favorites</p>
-          <h2>Popular Menu Items</h2>
-          <p>Discover our most-loved dishes, crafted to perfection by our expert culinary team.</p>
-        </div>
-
-        <div className="home-popular-grid">
-          {popularItems.map((item) => (
-            <article className="home-popular-card" key={item.id}>
-              <div className="home-popular-image">
-                <img src={item.image} alt={item.name} />
-                <span className="home-popular-badge">Popular</span>
-              </div>
-              <div className="home-popular-body">
-                <div className="home-popular-top">
-                  <h3>{item.name}</h3>
-                  <strong>৳{item.price}</strong>
-                </div>
-                <p className="home-popular-rating" aria-label={`${item.rating} out of 5 stars`}>
-                  {'★'.repeat(item.rating)}
-                  {'☆'.repeat(5 - item.rating)} <span>(0)</span>
-                </p>
-                <p className="home-popular-description">{item.description}</p>
-                <div className="home-popular-actions">
-                  <Link className="home-popular-view" to="/menu">View</Link>
-                  <Link className="home-popular-add" to="/menu">+ Add</Link>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="home-popular-more">
-          <Link className="home-button home-button-primary" to="/menu">
-            Explore Full Menu <span aria-hidden="true">→</span>
-          </Link>
-        </div>
+        </ol>
       </section>
     </main>
   );
