@@ -5,6 +5,13 @@ import app from './app.js';
 import { pool } from './config/db.js';
 import { assertEnv, env } from './config/env.js';
 
+app.get("/", (req, res) => {
+  res.json({
+    message: "FoodieGo API is running!",
+    status: "success",
+  });
+});
+
 try {
   assertEnv(); // refuse to start without a proper JWT_SECRET
 
