@@ -1,9 +1,11 @@
 // pages/admin/AdminOrders.jsx
 // The cashier's desk. A student shows a receipt number; the cashier searches it here,
 // opens the receipt, collects the money and marks the order "paid & completed".
-// Data: GET /api/admin/orders   Changes: PATCH /api/admin/orders/:id
+// "View items" opens the foods inside an order, and "Delete" removes an order
+// completely (even after it was paid & completed).
+// Data: GET /api/admin/orders   Changes: PATCH / DELETE /api/admin/orders/:id
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState, ErrorMessage, Loading } from '../../components/StatusMessage.jsx';
 import { useApi } from '../../hooks/useApi.js';
@@ -14,6 +16,9 @@ export default function AdminOrders() {
   const [searchParams] = useSearchParams();
 
   const [notice, setNotice] = useState(null);
+
+  // Which order's items are open right now (only one at a time).
+  const [openItemsId, setOpenItemsId] = useState(null);
 
   // The dashboard links here with ?status=pending
   const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
@@ -38,6 +43,20 @@ export default function AdminOrders() {
     try {
       await adminApi.updateOrder(order.id, changes);
       setData((current) => ({ ...current, orders: current.orders.map((item) => (item.id === order.id ? { ...item, ...changes } : item)) }));
+    } catch (err) {
+      setNotice({ type: 'error', text: err.message });
+    }
+  }
+
+  // Deletes the whole order after asking first, then removes its row.
+  async function deleteOrder(order) {
+    const sure = window.confirm(`Delete order ${order.orderNumber}? This cannot be undone.`);
+    if (!sure) return;
+    setNotice(null);
+    try {
+      await adminApi.deleteOrder(order.id);
+      setData((current) => ({ ...current, orders: current.orders.filter((item) => item.id !== order.id) }));
+      if (openItemsId === order.id) setOpenItemsId(null);
     } catch (err) {
       setNotice({ type: 'error', text: err.message });
     }
@@ -90,55 +109,96 @@ export default function AdminOrders() {
                 <th className="num">Total</th>
                 <th>Status</th>
                 <th>Payment</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order.id}>
-                  <td>
-                    <Link to={`/receipt/${order.orderNumber}`} className="order-link">
-                      {order.orderNumber}
-                    </Link>
-                  </td>
-                  <td>
-                    {order.studentName}
-                    <div className="table-description">ID: {order.studentId}</div>
-                  </td>
-                  <td>{formatDateTime(order.createdAt)}</td>
-                  <td className="num">{formatPrice(order.totalAmount)}</td>
-                  <td>
-                    <select
-                      className="select select-compact"
-                      value={order.status}
-                      onChange={(event) => updateOrder(order, { status: event.target.value })}
-                      aria-label={`Status of ${order.orderNumber}`}
-                    >
-                      {ORDER_STATUS_OPTIONS.map((status) => (
-                        <option key={status} value={status}>
-                          {statusLabel(status)}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <div className="row-actions">
-                      <span className={`badge badge-${order.paymentStatus}`}>{paymentLabel(order.paymentStatus)}</span>
-                      {order.paymentStatus === 'unpaid' ? (
+                <Fragment key={order.id}>
+                  <tr>
+                    <td>
+                      <Link to={`/receipt/${order.orderNumber}`} className="order-link">
+                        {order.orderNumber}
+                      </Link>
+                    </td>
+                    <td>
+                      {order.studentName}
+                      <div className="table-description">ID: {order.studentId}</div>
+                    </td>
+                    <td>{formatDateTime(order.createdAt)}</td>
+                    <td className="num">{formatPrice(order.totalAmount)}</td>
+                    <td>
+                      <select
+                        className="select select-compact"
+                        value={order.status}
+                        onChange={(event) => updateOrder(order, { status: event.target.value })}
+                        aria-label={`Status of ${order.orderNumber}`}
+                      >
+                        {ORDER_STATUS_OPTIONS.map((status) => (
+                          <option key={status} value={status}>
+                            {statusLabel(status)}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <div className="row-actions">
+                        <span className={`badge badge-${order.paymentStatus}`}>{paymentLabel(order.paymentStatus)}</span>
+                        {order.paymentStatus === 'unpaid' ? (
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => updateOrder(order, { paymentStatus: 'paid', status: 'completed' })}
+                          >
+                            Mark paid &amp; completed
+                          </button>
+                        ) : (
+                          <button type="button" className="order-action-btn order-action-btn-undo" onClick={() => updateOrder(order, { paymentStatus: 'unpaid' })}>
+                            Undo
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="row-actions">
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => updateOrder(order, { paymentStatus: 'paid', status: 'completed' })}
+                          className="order-action-btn order-action-btn-view"
+                          onClick={() => setOpenItemsId(openItemsId === order.id ? null : order.id)}
+                          aria-expanded={openItemsId === order.id}
                         >
-                          Mark paid &amp; completed
+                          {openItemsId === order.id ? 'Hide items' : 'View items'}
                         </button>
-                      ) : (
-                        <button type="button" className="link-button" onClick={() => updateOrder(order, { paymentStatus: 'unpaid' })}>
-                          Undo
+                        <button type="button" className="order-action-btn order-action-btn-delete" onClick={() => deleteOrder(order)}>
+                          Delete
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
+                      </div>
+                    </td>
+                  </tr>
+
+                  {/* The foods inside this order, opened by "View items". */}
+                  {openItemsId === order.id && (
+                    <tr className="order-items-row">
+                      <td colSpan="7">
+                        {order.items?.length > 0 ? (
+                          <ul className="order-items-list">
+                            {order.items.map((item, index) => (
+                              <li key={`${item.foodName}-${index}`} className="order-items-item">
+                                <span>
+                                  {item.foodName} × {item.quantity}
+                                  <span className="table-description"> {formatPrice(item.unitPrice)} each</span>
+                                </span>
+                                <span>{formatPrice(item.subtotal)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="table-description">No items found for this order.</p>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
