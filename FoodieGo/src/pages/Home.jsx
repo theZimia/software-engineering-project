@@ -31,7 +31,7 @@ const heroSlides = [
   { name: 'Breakfast', image: getCategoryImage('breakfast-card.jpg') },
   { name: 'Lunch', image: getCategoryImage('lunch-card.jpg') },
   { name: 'Snacks', image: getCategoryImage('snacks-card.jpg') },
-  { name: 'Desserts', image: getCategoryImage('dessert-card.jpg') },
+  { name: 'Desserts', image: getCategoryImage('desserts-card.jpg') },
 ];
 
 // "How ordering works" - the real FoodieGo flow (receipt + cashier, no online payment).
@@ -77,7 +77,7 @@ export default function Home() {
   useEffect(() => {
     const timer = setInterval(() => {
       setSlideIndex((current) => (current + 1) % heroSlides.length);
-    }, 10000);
+    }, 5000);
 
     return () => clearInterval(timer);
   }, []);
