@@ -247,3 +247,191 @@
     max-width: none;
   }
 }
+
+/* Sale Insights charts (plain CSS bars, colours follow the light/dark theme) */
+.insights-card {
+  margin-bottom: 1.5rem;
+}
+
+.insights-title {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.insights-grid .insights-card {
+  margin-bottom: 0;
+}
+
+/* Daily sales: vertical columns */
+.insights-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+}
+
+.insights-column {
+  flex: 1 0 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.insights-column-value {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--orange-dark);
+  white-space: nowrap;
+  min-height: 0.9rem;
+}
+
+.insights-column-track {
+  width: 100%;
+  max-width: 40px;
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  background: transparent;
+  border-bottom: 2px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+}
+
+.insights-column-bar {
+  width: 100%;
+  min-height: 2px;
+  background: linear-gradient(180deg, var(--orange), var(--orange-dark));
+  border-radius: 8px 8px 0 0;
+  transition: height 0.5s ease;
+}
+
+.insights-column-label {
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Category / top items: horizontal bars */
+.insights-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.insights-bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.3rem;
+  color: var(--ink);
+}
+
+.insights-bar-track {
+  height: 12px;
+  background: var(--orange-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.insights-bar-fill {
+  height: 100%;
+  min-width: 2px;
+  background: linear-gradient(90deg, var(--orange), var(--orange-dark));
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+@media (max-width: 760px) {
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .insights-column-track {
+    height: 140px;
+  }
+}
+
+/* Orders page: the foods inside one order ("View items") */
+.order-items-row td {
+  background: var(--orange-soft);
+}
+
+.order-items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.order-items-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ink);
+}
+
+/* Orders page: View items + Delete as proper same-size buttons */
+.order-action-btn {
+  min-width: 96px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.order-action-btn:hover { transform: translateY(-1px); }
+.order-action-btn-view {
+  border: 1px solid var(--orange);
+  background: var(--orange-soft);
+  color: var(--orange-dark);
+}
+.order-action-btn-delete {
+  border: 1px solid var(--danger);
+  background: var(--danger-soft, transparent);
+  color: var(--danger);
+}
+.order-action-btn-undo {
+  border: 1px solid var(--border);
+  background: var(--surface, transparent);
+  color: var(--ink);
+}
+
+/* Keep View items + Delete side by side in one row */
+td .row-actions { flex-wrap: nowrap; }
+.order-action-btn { white-space: nowrap; }
+
+/* Match the FoodieGo pink theme */
+.order-action-btn-view {
+  border: none;
+  background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(231, 84, 128, 0.35);
+}
+.order-action-btn-delete {
+  border: 1px solid var(--orange);
+  background: var(--surface, #fff);
+  color: var(--orange-dark);
+}
+.order-action-btn-delete:hover { background: var(--orange-soft); }
+.order-action-btn-undo {
+  border: 1px solid var(--border);
+  background: var(--orange-soft);
+  color: var(--orange-dark);
+}

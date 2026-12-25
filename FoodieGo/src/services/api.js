@@ -125,6 +125,7 @@ export const orderApi = {
 
 export const adminApi = {
   getStats: () => request('/admin/stats'),
+  getSaleInsights: () => request('/admin/sale-insights'),
   listFoods: (params) => request(`/admin/foods${buildQuery(params)}`),
   createFood: (formData) => request('/admin/foods', { method: 'POST', formData }),
   updateFood: (id, formData) => request(`/admin/foods/${id}`, { method: 'PUT', formData }),
@@ -133,4 +134,5 @@ export const adminApi = {
   deleteFood: (id) => request(`/admin/foods/${id}`, { method: 'DELETE' }),
   listOrders: (params) => request(`/admin/orders${buildQuery(params)}`),
   updateOrder: (id, changes) => request(`/admin/orders/${id}`, { method: 'PATCH', body: changes }),
+  deleteOrder: (id) => request(`/admin/orders/${id}`, { method: 'DELETE' }),
 };

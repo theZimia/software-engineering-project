@@ -30,6 +30,7 @@ import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import AdminFoods from './pages/admin/AdminFoods.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AdminOrders from './pages/admin/AdminOrders.jsx';
+import AdminSaleInsights from './pages/admin/AdminSaleInsights.jsx';
 
 // The frame around every page. <Outlet /> is replaced by the page of the matching route.
 function Layout() {
@@ -83,6 +84,7 @@ function App() {
                   <Route index element={<AdminDashboard />} />
                   <Route path="foods" element={<AdminFoods />} />
                   <Route path="orders" element={<AdminOrders />} />
+                  <Route path="sale-insights" element={<AdminSaleInsights />} />
                 </Route>
 
                 <Route path="*" element={<NotFound />} />

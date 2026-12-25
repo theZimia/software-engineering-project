@@ -350,7 +350,7 @@ body {
 /* Hero slideshow: each new category image slides/fades in.
    The image changes every 10 seconds from Home.jsx. */
 .home-food-slide {
-  animation: home-food-slide-in 1000ms ease both;
+  animation: home-food-slide-in 800ms ease both;
 }
 
 @keyframes home-food-slide-in {
