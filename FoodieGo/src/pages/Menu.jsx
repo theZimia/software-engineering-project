@@ -51,9 +51,9 @@ export default function Menu() {
 
   return (
     <main className="page">
-      <div className="page-header">
-        <h1>Our Menu</h1>
-        <p>Fresh food from the Eastern University canteen. Add what you like and check out for your receipt.</p>
+      <div className="menu-banner">
+        <h1>দেশি খাবারের Menu</h1>
+        <p>Fresh Bangla food from the Eastern University canteen. Add what you like and check out for your receipt.</p>
       </div>
 
       <div className="menu-toolbar">
