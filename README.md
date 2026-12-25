@@ -15,8 +15,13 @@ A student chooses food from the canteen menu, checks out, and gets a **receipt**
 
 ## Features
 
+**Home, Menu and Categories**
+- Animated home page: rotating dish plate, sliding dish strip, category photos and "আজকের পছন্দ" (today's picks) loaded from the database.
+- Bangla canteen menu with 16 dishes in 5 categories (Breakfast, Lunch, Snacks, Desserts, Drinks).
+- Light / dark mode and phone layout. Animations stop if the device asks for reduced motion.
+
 **Students**
-- Register with Full name, Student ID and password (the university-style e-mail `<studentId>@easternuni.edu.bd` is generated automatically) and log in with Student ID + password.
+- Register with full name and student ID (`241400001` to `241400060`). The e-mail `<studentId>@easternuni.edu.bd` is generated automatically and the password is the student ID.
 - Browse the menu, search food by name, filter by category.
 - Shopping cart: add, remove, increase / decrease quantity, subtotals, total, empty-cart message.
 - Checkout confirmation, then a receipt: unique receipt number, student name and ID, date and time, items, quantities, unit prices, subtotals, grand total, status **Pending**.
@@ -50,39 +55,25 @@ A student chooses food from the canteen menu, checks out, and gets a **receipt**
 ## Project Structure
 
 ```text
-software-engineering-project/        (the Git repository)
-├── README.md                        <- you are here
-├── CHANGES.md                       <- what changed in this version (for the Pull Request review)
-├── FoodieGo/                        <- React + Vite frontend (stays in its original place)
-│   ├── public/                      static files (favicon, category photos)
+software-engineering-project/
+├── README.md
+├── FoodieGo/                 React + Vite frontend
 │   ├── src/
-│   │   ├── components/              reusable parts (Navbar, Footer, FoodCard, Receipt, ...)
-│   │   ├── context/                 AuthContext (login state), CartContext (shopping cart)
-│   │   ├── hooks/                   useApi (shared "load data from the API" hook)
-│   │   ├── pages/                   one file per page (+ pages/admin/)
-│   │   ├── services/api.js          the ONLY file that talks to the backend
-│   │   ├── utils/format.js          price / date formatting
-│   │   ├── css folder/              stylesheets (global.css = shared styles)
-│   │   ├── App.jsx                  routes (which URL shows which page)
-│   │   └── main.jsx
-│   ├── Docs/                        API.md, database.md, backend.md, frontend.md, code-walkthrough.md
-│   └── vite.config.js               includes the dev proxy to the backend
-├── backend/                         <- Express REST API
-│   ├── config/                      db.js, env.js, studentRules.js, orderRules.js, paths.js
-│   ├── controllers/                 the logic of every endpoint
-│   ├── middleware/                  auth.js (JWT + admin check), upload.js, errorHandler.js
-│   ├── routes/                      URL -> controller wiring
-│   ├── utils/                       small helpers (money, validators, errors)
-│   ├── scripts/                     seedAdmin.js, hashOldPasswords.js
-│   ├── tests/api.test.js            automated API tests
-│   ├── public/food-images/          demo food photos
-│   ├── uploads/                     photos uploaded by the admin
-│   ├── app.js  server.js
-│   └── .env.example
+│   │   ├── pages/            one file per page (+ pages/admin/)
+│   │   ├── components/       Navbar, Footer, FoodCard, Receipt, ...
+│   │   ├── css-folder/       stylesheets (global.css = shared colours)
+│   │   ├── context/          login, cart, theme
+│   │   ├── services/api.js   the only file that talks to the backend
+│   │   ├── utils/            price/date formatting, category photos
+│   │   └── App.jsx           routes
+│   └── Docs/
+├── backend/                  Express REST API
+│   ├── controllers/  routes/  middleware/  config/
+│   ├── public/food-images/   menu photos
+│   └── uploads/              photos uploaded by the admin
 └── database/
-    ├── schema.sql                   creates the database + tables (clean install)
-    ├── seed.sql                     demo categories + demo food
-    └── upgrade_old_dump.sql         upgrades the OLD team database without losing data
+    ├── foodiego_db.sql       full database, including the Bangla menu
+    └── add_bangla_menu.sql   adds only the menu to an existing database
 ```
 
 ## Prerequisites
@@ -93,25 +84,9 @@ software-engineering-project/        (the Git repository)
 
 ## 1. Database setup (XAMPP + phpMyAdmin)
 
-1. Open the **XAMPP Control Panel** and **Start** `MySQL` (and `Apache`, which phpMyAdmin needs).
-2. Open <http://localhost/phpmyadmin>.
-
-### Option A - new database (most people)
-
-1. Click the **Import** tab at the top (do not select a database first).
-2. Choose `database/schema.sql` -> **Import**. It creates the database `foodiego_db` and all tables.
-3. Click **Import** again, choose `database/seed.sql` -> **Import**. This adds the demo categories and 18 demo foods.
-
-### Option B - you already imported the OLD `foodiego_db.sql`
-
-Your data is kept. Do **not** run `schema.sql`.
-
-1. Select the `foodiego_db` database -> **SQL** tab -> paste the contents of `database/upgrade_old_dump.sql` -> **Go** (run it once).
-2. (Optional) import `database/seed.sql` for the demo canteen menu.
-3. The old dump stored passwords as plain text. After the backend is set up (step 2 below) run `npm run hash-passwords` inside `backend/` to convert them to bcrypt hashes.
-
-> To start again from zero: in phpMyAdmin drop the `foodiego_db` database and repeat Option A.
-> Each team member uses a separate local database. Everybody must use the same SQL files.
+1. In the XAMPP Control Panel start **MySQL** and **Apache**, then open <http://localhost/phpmyadmin>.
+2. **New setup:** create a database named `foodiego_db`, select it, click **Import**, choose `database/foodiego_db.sql`.
+3. **You already have `foodiego_db`:** select it, click **Import**, choose `database/add_bangla_menu.sql`. Your users and orders stay, and running it twice adds no duplicates.
 
 ## 2. Backend setup
 
@@ -125,18 +100,11 @@ Create the settings file. Copy `.env.example` to a new file called `.env`
 
 | Variable | Meaning |
 |---|---|
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection. XAMPP default: `localhost`, `3306`, `root`, *(empty password)*, `foodiego_db` |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Use your own MySQL port and password. XAMPP default: port `3306`, user `root`, empty password |
 | `JWT_SECRET` | A long random text. Generate one: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `CLIENT_URL` | The website address, normally `http://localhost:5173` |
-| `ADMIN_STUDENT_ID`, `ADMIN_NAME`, `ADMIN_PASSWORD` | Used only to create the admin (next step) |
 
 **Never commit `.env` to GitHub** (it is already in `.gitignore`).
-
-Create the **admin account** (safe seed, there is no public admin signup):
-
-```bash
-npm run seed:admin
-```
 
 Start the API:
 
@@ -161,41 +129,36 @@ npm run dev
 Open <http://localhost:5173/>. While developing, Vite forwards `/api`, `/uploads` and `/food-images` to the backend on port 5000 (see `FoodieGo/vite.config.js`), so no extra configuration is needed.
 (If the backend is hosted somewhere else, copy `FoodieGo/.env.example` to `.env` and set `VITE_API_URL`.)
 
-## How to log in as the admin
+## Login accounts
 
-On the normal login page use the `ADMIN_STUDENT_ID` (default `admin`) and the `ADMIN_PASSWORD` you wrote in `backend/.env`. After login an **Admin Panel** link appears in the navbar.
-To change the admin password: edit `ADMIN_PASSWORD` in `.env` and run `npm run seed:admin` again.
+- **Admin:** `241400033`, `241400046` or `241400055` followed by `@easternuni.edu.bd`, password `admin`. `npm run seed:admin` resets these three accounts.
+- **Student:** register with an ID from `241400001` to `241400060`. The password is the ID.
 
 ## How to test (manual checklist)
 
-**Registration and login**
-1. Click **Register**. Enter a name, a 9-digit student ID such as `241400055`, a password with letters and numbers, and confirm it. The generated e-mail `241400055@easternuni.edu.bd` is shown automatically.
-2. Try an ID like `123` or different passwords - you get error messages. After a successful registration you are logged in.
-3. Log out, then try to register the same ID again - it is rejected. Try a wrong password at login - it is rejected.
+1. **Home:** text and plate animate in, the plate changes every 4 seconds, clicking a small photo changes the dish, the dish strip slides and pauses on hover.
+2. **Menu:** 16 dishes with photos, search `khichuri` shows 2, each category button filters.
+3. **Categories:** 5 cards; clicking one shows its dishes.
+4. **Register** with a free ID such as `241400059`. ID `123` is rejected, and so is registering the same ID twice.
+5. **Cart:** add, increase, decrease, remove. Refresh the page and the cart stays.
+6. **Checkout:** confirm, check the receipt number and total, press **Print receipt** (only the receipt appears in the preview).
+7. **My Orders:** the new order is listed.
+8. **Student opens `/admin`:** "Access denied".
+9. **Admin > Manage Food:** add a dish with a photo, edit its price, hide it (it leaves the menu), delete it.
+10. **Admin > Orders:** search the student ID, mark paid and completed; dashboard and Sale Insights numbers change.
+11. **Dark mode** and a **phone-width window:** text stays readable, no sideways scrolling.
 
-**Ordering and receipt**
-4. Open **Menu**, search `tea`, filter by a category, add food, change quantities in the **Cart**.
-5. **Proceed to checkout** -> **Confirm order & get receipt**.
-6. The receipt page shows the receipt number (e.g. `FG-20261214-0001`), your name and ID, items, quantities, prices, total and status *Pending*.
-7. Press **Print receipt**. In the print preview only the receipt must appear (no navbar, footer or buttons). On a phone, open the same page - the receipt is laid out for a small screen.
-
-**Admin**
-8. Log in as admin -> **Manage Food**: add a food with a picture, edit its price, switch it unavailable, delete it (a confirmation box appears).
-9. **Orders**: search the student ID, open the receipt, press **Mark paid & completed**. The dashboard numbers update.
-10. Log in as a normal student and open `/admin` - you see "Access denied" (and the API itself answers 403).
-
-**Automated checks**
+**Code checks**
 
 ```bash
-cd backend  && npm test          # 39 API tests against your real MySQL (needs database + seed imported)
-cd FoodieGo && npm run lint      # code check
-cd FoodieGo && npm run build     # production build
+cd FoodieGo && npm run lint && npm run build
 ```
-The backend test creates temporary test users/foods and removes them again; it never touches real students.
+
+`backend/tests/api.test.js` is out of date (it uses student IDs that the current rules reject), so `npm test` fails.
 
 ## Demonstration-level student ID check
 
-We do **not** have access to the university's student database, an e-mail verification service or OTP. FoodieGo therefore only checks that a student ID **has the right format** (default: exactly 9 digits). The generated e-mail address is **not proof of enrolment**. To change the format, edit one place: `backend/config/studentRules.js` (the registration form reads the rule from the API).
+We do **not** have access to the university's student database, an e-mail verification service or OTP. FoodieGo therefore only checks that a student ID **has the right format** (currently `241400001` to `241400060`). The generated e-mail address is **not proof of enrolment**. To change the format, edit one place: `backend/config/studentRules.js` (the registration form reads the rule from the API).
 
 ## Documentation
 
@@ -204,7 +167,6 @@ We do **not** have access to the university's student database, an e-mail verifi
 - [Backend notes](FoodieGo/Docs/backend.md)
 - [Frontend notes](FoodieGo/Docs/frontend.md)
 - [Code walkthrough for the teacher demonstration](FoodieGo/Docs/code-walkthrough.md)
-- [What changed in this version](CHANGES.md)
 
 ## Known limitations
 
@@ -213,7 +175,8 @@ We do **not** have access to the university's student database, an e-mail verifi
 - There is no login attempt limit, password reset, e-mail or OTP.
 - Admin cannot add new categories from the website (categories come from SQL); the admin can add, edit and delete food.
 - Prices are shown in Bangladeshi Taka (৳). The sample prices are only demo values.
-- Only the five demo categories have cover photos; categories from the old dump (Burger, Pizza...) show a plate icon.
+- A new category needs a `...-card.jpg` photo in `FoodieGo/src/assets/Category_img/`.
+- The password equals the student ID and the admin password is `admin`. This is for the class demo only.
 
 ## Working with Git
 
