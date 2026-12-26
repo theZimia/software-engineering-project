@@ -15,8 +15,16 @@
 }
 
 /* ---------- The receipt paper ---------- */
+/* Paper stays white in dark mode too, so pin its text colours to dark. */
 .receipt {
+  --ink: #111111;
+  --muted: #555555;
+  --border: #e5e5e5;
+  --orange: #e67e22;
+  --orange-soft: #fff3e6;
+  --orange-dark: #c45a00;
   background: #fff;
+  color: #111111;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
@@ -202,13 +210,19 @@
   gap: 0.8rem;
 }
 
+/* Order card stays white in dark mode too, so pin its text colours to dark. */
 .order-row {
+  --ink: #111111;
+  --muted: #555555;
+  --border: #e5e5e5;
+  --orange-dark: #c45a00;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 1rem;
   padding: 1rem;
   background: #fff;
+  color: #111111;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
