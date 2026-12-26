@@ -13,13 +13,21 @@
 }
 
 /* One food in the cart: photo | name+price | - qty + | subtotal | trash */
+/* Card stays white in dark mode too, so pin its text colours to dark. */
 .cart-line {
+  --ink: #111111;
+  --muted: #555555;
+  --border: #e5e5e5;
+  --orange-soft: #fff3e6;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
   display: grid;
   grid-template-columns: 76px minmax(0, 1fr) auto 90px auto;
   align-items: center;
   gap: 0.9rem;
   padding: 0.8rem;
   background: #fff;
+  color: #111111;
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -49,16 +57,24 @@
 .cart-line-info h2 {
   font-size: 1rem;
   margin-bottom: 0.1rem;
+  color: #111111;
 }
 
 .cart-line-info p {
   margin: 0;
   font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .cart-line-subtotal {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  color: #111111;
+}
+
+/* Quantity number: black in light mode, white only in dark mode */
+:root[data-theme='dark'] .cart-line .qty-control span {
+  color: #ffffff;
 }
 
 .icon-button {
